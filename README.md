@@ -1,42 +1,54 @@
 # Sand
 
-Sand is a monospace font design for programming and technical text. It combines the thin, rounded look of Hand 30ppm with the clear character distinctions found in Terminus.
+Sand is an original, thin, rounded monospace font for programming, technical figures and websites. Each glyph is constructed from editable line and curve drawings in this repository. The fonts build without reading, embedding or modifying any other font.
+
+![Alphabet and numerals](alphabet.png)
 
 ## Styles
 
-- **Sand Regular** has a straight lowercase l with a turned foot, matching the feet of i and t.
-- **Sand-Serif Regular** adds handwritten loops to the ascenders of h, k and l.
+- **Sand Regular** has a straight lowercase l with a turned foot, matching i and t.
+- **Sand-Serif Regular** adds handwritten loops to h, k and l.
 
-Both versions have a rounded, slashed zero and an I with horizontal bars. The numeral 1 retains its angled top and foot. The i stem reaches the height of e, and t rises slightly above e.
+Both have a slashed zero, a capital I with horizontal bars, and a numeral 1 with an angled top and foot. They use 650-unit monospaced advances on a 1000-unit em. The repertoire covers printable ASCII, Latin-1 and Latin Extended-A, Greek, basic Cyrillic, and a selection of programming and scientific symbols.
 
-Try these strings when evaluating the designs.
+## Files
 
-```text
-ABCDEFGHIJKLMNOPQRSTUVWXYZ
-abcdefghijklmnopqrstuvwxyz
-0123456789
-O0  1Il|  time  title  little  hello  hike
-Altitude 1001 km   Velocity 01.10 km/s
+| Family | Desktop | Web |
+| --- | --- | --- |
+| Sand | [OTF](fonts/Sand-Regular.otf) | [WOFF2](fonts/Sand-Regular.woff2) |
+| Sand-Serif | [OTF](fonts/Sand-Serif-Regular.otf) | [WOFF2](fonts/Sand-Serif-Regular.woff2) |
+
+Copy the webfont files, [sand.css](sand.css), and the license files to your site together with a link to the corresponding source. Add the stylesheet and select a family in CSS.
+
+```html
+<link rel="stylesheet" href="sand.css">
 ```
 
-## Local builds
+```css
+body {
+  font-family: Sand, monospace;
+}
 
-The prototype preserves the character coverage and advance widths of Hand 30ppm Regular. Accented and other precomposed variants retain their source outlines.
+.heading {
+  font-family: "Sand-Serif", monospace;
+}
+```
 
-The scripts require a local copy of Hand 30ppm Regular in OTF format, as well as Python, fontTools and Pillow. For permitted local builds, supply the source file as an argument.
+The stylesheet expects the WOFF2 files in the adjacent `fonts/` directory.
+
+## Build
 
 ```sh
 python3 -m pip install -r requirements.txt
-python3 build.py /path/to/Hand30ppm-Regular.otf
-python3 build.py /path/to/Hand30ppm-Regular.otf --serif
-python3 check.py /path/to/Hand30ppm-Regular.otf
-python3 alphabet.py /path/to/Hand30ppm-Regular.otf
+python3 build.py
+python3 check.py
+python3 alphabet.py
 ```
 
-This generates desktop OTF and web WOFF2 files for both variants and a locally rendered alphabet specimen. The checks compare metrics and glyphs against the input font, verify the distinguishing forms at five sizes, and confirm that the two families differ only in h, k and l.
+The glyph sources are `letters.py`, `symbols.py`, `cyrillic.py`, and `repertoire.py`. The stroke builder turns curve drawings into OpenType contours and generates both desktop and webfont formats.
 
-## Source credit and licensing
+## License
 
-Hand 30ppm Regular credits Cardboard Computer, LLC as designer. Terminus by Dimitar Toshkov Zhekov is a visual reference for character disambiguation. The scripts do not copy Terminus outlines.
+The original Sand font source and the generated fonts are available under [GPL-3.0-only](LICENSE) with the [additional font embedding permission](FONT-EXCEPTION.md). If you distribute a built font, including as a webfont, make its corresponding source and license available. The embedding permission allows websites, figures and games to retain their own licenses.
 
-The existing GPL-3.0 license covers the project source in this repository. The license of the input Hand font and permission to redistribute a font derived from it remain unverified. The source font and generated binaries are excluded from this repository. Obtain the necessary rights before distributing or embedding the generated font.
+The previous experimental Hand-based drafts were kept local. Version 1.0 uses original glyph drawings, different metrics, and its own font tables. Hand and Terminus informed the original design goals.
