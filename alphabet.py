@@ -165,3 +165,35 @@ for i, letter in enumerate(mkhedruli):
 regular_text(56, 1257, 'გამარჯობა, საქართველო!', 75, 'glyph')
 regular_text(1864, 1257, 'Hello, Georgia!', 41, 'label', 'rs')
 image.save(root/'georgian.png', optimize=True)
+
+# Compatibility jamo show the individual letters without composing them.
+image = Image.new('RGB', (1920, 1340), colors['background'])
+d = ImageDraw.Draw(image)
+regular_text(56, 126, '한글', 128, 'heading')
+regular_text(1864, 100, 'SAND REGULAR  /  HANGUL', 40, 'heading', 'rs')
+d.rounded_rectangle((36, 184, 1884, 844), radius=18, fill=colors['card'])
+
+def hangul_row(y, title, letters, left, right):
+    regular_text(left, y + 54, title, 29, 'accent')
+    step = (right - left) / len(letters)
+    for i, letter in enumerate(letters):
+        regular_text(round(left + (i + .5) * step), y + 161, letter, 94, 'glyph', 'ms')
+
+hangul_row(184, 'Consonants', 'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ', 72, 1324)
+hangul_row(184, 'Double consonants', 'ㄲㄸㅃㅆㅉ', 1396, 1848)
+hangul_row(404, 'Vowels', 'ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ', 72, 882)
+hangul_row(404, 'Combined vowels', 'ㅐㅒㅔㅖㅘㅙㅚㅝㅞㅟㅢ', 954, 1848)
+hangul_row(624, 'Final consonant clusters', 'ㄳㄵㄶㄺㄻㄼㄽㄾㄿㅀㅄ', 72, 1848)
+for y in (404, 624):
+    d.line((72, y, 1848, y), fill=colors['rule'], width=2)
+for x, y in ((1360, 184), (918, 404)):
+    d.line((x, y + 25, x, y + 195), fill=colors['rule'], width=2)
+
+for x, parts, block in [(109, 'ㅎ + ㅏ + ㄴ', '한'), (1069, 'ㄱ + ㅡ + ㄹ', '글')]:
+    regular_text(x, 1020, parts, 87, 'glyph')
+    regular_text(x + 594, 1016, '→', 90, 'label')
+    regular_text(x + 720, 1031, block, 130, 'accent')
+d.line((56, 1100, 1864, 1100), fill=colors['rule'], width=2)
+regular_text(56, 1212, '산들바람이 부는 고요한 아침.', 84, 'glyph')
+regular_text(56, 1287, 'A quiet morning with a gentle breeze.', 40, 'label')
+image.save(root/'hangul.png', optimize=True)
