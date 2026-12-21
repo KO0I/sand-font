@@ -109,6 +109,14 @@ The stylesheet registers Sand Black under its own family name. Select `"Sand Bla
 
 Apply these fonts only to Marain text. On a US keyboard, Shift plus the number keys 1 through 9 produces tallies. For example, `!` draws the first tally. The separate RFL Marain game face keeps the punctuation.
 
+![Sand-Marain webfont with open lowercase forms, a capital A and circular numerals](marain/sand-marain-preview.png)
+
+![Sand-Serif-Marain webfont with looped stems, both lowercase z forms and circular numerals](marain/lowercase-specimen.png)
+
+[RFL Marain](marain/RFL-Marain-Regular.woff) uses heavier strokes for cockpit displays and one ellipse for each group of three.
+
+![RFL Marain webfont with the gameplay alphabet and elliptical numerals](marain/rfl-marain-preview.png)
+
 See the [Marain guide](marain/README.md) for the alphabet, numeral systems, OpenType alternates, desktop files and build instructions.
 
 ## Build and check the three Sand faces

@@ -36,7 +36,9 @@ Zero is a large circular ring. Each group of three makes one horizontal ellipse,
 
 ## Build
 
-Build the fonts from `strokes.json` and `plain-strokes.json` with Python, fontTools, Brotli and Inkscape. The checks and specimen also use Pillow, NumPy and SciPy. The game specimen loads Sand Regular from `~/.local/share/fonts/Sand30ppm-Regular.otf` for labels.
+Build the fonts from `strokes.json` and `plain-strokes.json` with Python, fontTools, Brotli and Inkscape. The checks and specimen also use Pillow, NumPy and SciPy. All charts use the bundled Sand Regular for labels and the [ChipChirp Game Tools](https://chipchirp.digital/tools/#sand-marain-heading) colors in [specimen-colors.json](../specimen-colors.json).
+
+To reproduce the browser screenshots, serve the repository root over HTTP and open [preview.html](preview.html) in Chromium. Capture the `#plain`, `#serif` and `#game` elements at 2× pixel density as `sand-marain-preview.png`, `lowercase-specimen.png` and `rfl-marain-preview.png` respectively.
 
 ```sh
 python3 marain/build.py
