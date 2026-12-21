@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sand / Sign catalogue</title>
+<style>
+/* FONTS */
+* {box-sizing:border-box}
+:root {color-scheme:dark; --size:74px}
+body {margin:0; font:20px/1.35 Sand; background:#191822; color:#edf5f5}
+main {max-width:1160px; margin:auto; padding:28px}
+header,nav,.row {display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+header {justify-content:space-between; margin-bottom:15px}
+h1 {font:36px Sand; margin:0}
+input,button {font:inherit; color:inherit; background:#242330; padding:8px 12px; border:1px solid #393642; border-radius:6px}
+button {cursor:pointer}
+button:hover, button:focus-visible, input:focus-visible {outline:1px solid #00ffff}
+button[aria-pressed=true] {color:#00ffff; border-color:#00ffff}
+nav {border-block:1px solid #393642; padding:15px 0}
+input[type=search] {flex:1; min-width:180px}
+label {display:flex; align-items:center; gap:8px}
+input[type=range] {accent-color:#00ffff; padding:0; width:132px}
+.row {margin:15px 0; color:#b5c5cb}
+#result {flex:1}
+button:disabled {opacity:.45; cursor:default}
+#grid {display:grid; gap:6px; grid-template-columns:repeat(auto-fill,minmax(min(100%,max(108px,calc(var(--size) + 24px))),1fr))}
+#grid button {display:grid; justify-items:center; align-items:center; padding:10px 0; gap:4px; border:0; font-size:16px; color:#b5c5cb}
+#grid span {font:var(--size)/1.1 var(--family); color:#edf5f5}
+#grid button:hover span,output {color:#00ffff}
+#text {font:44px/1.25 "Sand Egyptian","Sand Linear A","Sand Linear B",Sand; min-width:0; width:100%; flex:1}
+output {display:block; min-height:1.4em; font-size:17px}
+details {color:#b5c5cb; font-size:16px; margin-top:26px}
+pre {white-space:pre-wrap; overflow-wrap:anywhere; font:inherit}
+@media(max-width:620px) {
+ main {padding:14px}
+ body {font-size:17px}
+ h1 {font-size:26px}
+ input[type=search],#result {flex-basis:100%}
+ #grid {grid-template-columns:repeat(auto-fill,minmax(max(86px,calc(var(--size) + 8px)),1fr))}
+ #grid button {font-size:14px}
+ button {padding:8px}
+ #text {font-size:34px}
+}
+</style>
+<main>
+<header><h1>Sand / Sign catalogue</h1><label>Size <input type="range" min="42" max="152" value="74"></label></header>
+<nav aria-label="Script">
+  <button>Egyptian</button><button>Linear A</button><button>Linear B</button><button>Aegean</button>
+  <input type="search" aria-label="Filter signs" placeholder="Name, code or sign">
+</nav>
+<div class="row">
+  <input id="text" aria-label="Selected signs" spellcheck="false" placeholder="Choose signs below">
+  <button id="copy">Copy</button><button id="clear">Clear</button>
+</div>
+<output>Select a sign to add it to the line above.</output>
+<div class="row">
+  <div id="result"></div><button id="previous">Previous</button>
+  <label>Page <input type="number" min="1" value="1" style="width:5em"></label>
+  <div id="total"></div><button id="next">Next</button>
+</div>
+<section id="grid" aria-label="Signs"></section>
+<details><summary>Sources and licenses</summary><pre>LICENSES</pre></details>
+</main>
+<script>
+const groups = /* DATA */;
+const $ = selector => document.querySelector(selector);
+const line = $('#text'), search = $('input[type=search]'), page = $('input[type=number]');
+const out = $('output'), grid = $('#grid'), tabs = [...document.querySelectorAll('nav button')];
+const size = 48;
+let script, matches;
+function render(number) {
+  const pages = Math.max(1, Math.ceil(matches.length / size));
+  number = Math.max(1, Math.min(pages, Math.floor(number) || 1));
+  page.value = number;
+  page.max = pages;
+  const start = (number - 1) * size;
+  $('#result').textContent = matches.length ? (start + 1) + ' - ' + Math.min(matches.length, start + size) + ' of ' + matches.length : 'No matching signs';
+  $('#previous').disabled = number === 1;
+  $('#next').disabled = number === pages;
+  $('#total').textContent = 'of ' + pages;
+  grid.replaceChildren();
+  for (const [char, name, code] of matches.slice(start, start + size)) {
+    const button = document.createElement('button');
+    const glyph = document.createElement('span');
+    glyph.textContent = char;
+    button.title = name;
+    button.setAttribute('aria-label', code + ' ' + name);
+    button.append(glyph, code);
+    button.onclick = () => {
+      line.setRangeText(char, line.selectionStart, line.selectionEnd, 'end');
+      line.scrollLeft = line.scrollWidth;
+      out.value = code + ' / ' + name;
+    };
+    grid.append(button);
+  }
+}
+function filter() {
+  const q = search.value.trim().toUpperCase();
+  matches = groups[script].filter(([char, name, code]) =>
+    char === q || name.includes(q) || code.includes(q) ||
+    name.replace(/([A-Z])0+(?=[1-9])/g,'$1').includes(q));
+  render(1);
+}
+for (const button of tabs) {
+  button.onclick = () => {
+    script = button.textContent;
+    for (const tab of tabs) tab.setAttribute('aria-pressed', tab === button);
+    grid.style.setProperty('--family', '"Sand ' + (script==='Aegean'?'Linear B':script) + '"');
+    search.value = '';
+    filter();
+  };
+}
+tabs[0].click();
+search.oninput = filter;
+page.onchange = () => render(page.valueAsNumber);
+$('#previous').onclick = () => render(page.valueAsNumber-1);
+$('#next').onclick = () => render(page.valueAsNumber+1);
+$('input[type=range]').oninput = e => grid.style.setProperty('--size',e.target.value+'px');
+$('#clear').onclick = () => {line.value = ''; out.value = '';};
+$('#copy').onclick = async () => {
+  if (!line.value) {out.value='Choose a sign first.'; return;}
+  try {
+    await navigator.clipboard.writeText(line.value);
+    out.value = 'Copied';
+  } catch {
+    line.select();
+    out.value = 'Use Copy on the selected text.';
+  }
+};
+</script>
+</html>

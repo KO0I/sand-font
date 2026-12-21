@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sand Egyptian</title>
+<link rel="stylesheet" href="../sand.css">
+<style>
+  :root {
+    --background:#191822; --card:#242330; --rule:#393642;
+    --glyph:#edf5f5; --label:#b5c5cb; --heading:#eeeeee; --accent:#00ffff;
+  }
+  * {box-sizing:border-box}
+  body {margin:0; background:var(--background); color:var(--label); font:20px/1.3 Sand}
+  main {max-width:940px; margin:auto; padding:32px}
+  header, footer {display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap}
+  header {border-bottom:1px solid var(--rule); padding-bottom:20px; margin-bottom:18px}
+  h1 {margin:0; color:var(--heading); font:36px/1.2 Sand}
+  .strip {font:46px/1 "Sand Egyptian"; color:var(--accent); letter-spacing:5px}
+  section {display:grid; grid-template-columns:repeat(6,1fr); gap:6px}
+  button, input {border:none; background:var(--card); color:var(--label); font:inherit; border-radius:6px}
+  button {cursor:pointer; padding:8px 14px}
+  section button {padding:12px 0 9px; display:grid; justify-items:center; gap:4px; font-size:18px}
+  span {color:var(--glyph); font:clamp(42px,8vw,74px)/1.03 "Sand Egyptian"}
+  button:hover, button:focus-visible, input:focus {outline:1px solid var(--accent)}
+  button:hover span, button:focus-visible span, #copy {color:var(--accent)}
+  footer {border-top:1px solid var(--rule); margin-top:20px; padding-top:16px}
+  p {margin:0; width:100%}
+  input {width:100%; padding:12px; font:44px/1.4 "Sand Egyptian", Sand}
+  output {flex:1; text-align:right}
+  @media (max-width:640px) {
+    main {padding:16px}
+    section {grid-template-columns:repeat(3,1fr)}
+    span {font-size:14vw}
+    .strip {font-size:9vw}
+    output {flex-basis:100%; text-align:left}
+  }
+</style>
+<main>
+  <article>
+    <header>
+      <div><h1>Sand Egyptian</h1>36 signs &nbsp; / &nbsp; Regular</div>
+      <div class="strip" aria-hidden="true">𓇼𓅃𓋹𓂀𓆣𓇳𓇼</div>
+    </header>
+    <section aria-label="Egyptian hieroglyphs"></section>
+  </article>
+  <footer>
+    <p>Choose a sign to insert it at the cursor.</p>
+    <input aria-label="Your hieroglyphs" autocomplete="off" spellcheck="false" value="𓆸𓈖𓆝">
+    <button id="copy">Copy text</button>
+    <button id="clear">Clear</button>
+    <output></output>
+  </footer>
+</main>
+<script>
+const grid = document.querySelector('section');
+const line = document.querySelector('input');
+const status = document.querySelector('output');
+const signs = [
+  '𓂀 D10', '𓋹 S34', '𓆣 L1', '𓅃 G5', '𓅓 G17', '𓆓 I10',
+  '𓆏 I7', '𓆝 K3', '𓃭 E23', '𓆑 I9', '𓅱 G43', '𓁶 D1',
+  '𓆸 M9', '𓆱 M3', '𓇋 M17', '𓇳 N5', '𓇼 N14', '𓈖 N35',
+  '𓉴 O24', '𓊖 O49', '𓉐 O1', '𓊒 O45', '𓊹 R8', '𓊪 Q3',
+  '𓏞 Y3', '𓏢 Y7', '𓍰 V5', '𓎱 W3', '𓏲 Z7', '𓐍 Aa1',
+  '𓁹 D4', '𓂋 D21', '𓃀 D58', '𓊃 O34', '𓋴 S29', '𓌳 U1',
+];
+line.setSelectionRange(line.value.length, line.value.length);
+for (const entry of signs) {
+  const [sign, label] = entry.split(' ');
+  const button = document.createElement('button');
+  const glyph = document.createElement('span');
+  glyph.textContent = sign;
+  glyph.setAttribute('aria-hidden', 'true');
+  button.title = 'U+' + sign.codePointAt(0).toString(16).toUpperCase();
+  button.append(glyph, label);
+  button.onclick = () => {
+    line.setRangeText(sign, line.selectionStart, line.selectionEnd, 'end');
+    line.scrollLeft = line.scrollWidth;
+    status.value = label + '  /  ' + button.title;
+  };
+  grid.append(button);
+}
+document.querySelector('#clear').onclick = () => { line.value = ''; status.value = ''; };
+line.oninput = () => { status.value = ''; };
+document.querySelector('#copy').onclick = async () => {
+  if (!line.value) { status.value = 'Choose a sign first.'; return; }
+  try {
+    await navigator.clipboard.writeText(line.value);
+    status.value = 'Copied';
+  } catch {
+    line.select();
+    status.value = 'Use the Copy command on the selection.';
+  }
+};
+</script>
+</html>

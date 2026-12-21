@@ -103,6 +103,24 @@ body {
 
 The stylesheet registers Sand Black under its own family name. Select `"Sand Black"` at weight `900` to use its square stroke ends and narrow serifs. Setting the weight alone on `Sand` can produce synthetic bold.
 
+### Egyptian hieroglyphs, Linear A and Linear B
+
+![A selection of Sand Egyptian, Linear A and Linear B signs with Unicode values](historic/specimen.png)
+
+| Face | Signs | Desktop | Web |
+| --- | --- | --- | --- |
+| Sand Egyptian | 5,067, including Extended-A | [TTF](fonts/SandEgyptian-Regular.ttf) | [WOFF2](fonts/SandEgyptian-Regular.woff2) |
+| Sand Linear A | 341 plus 57 shared Aegean characters | [TTF](fonts/SandLinearA-Regular.ttf) | [WOFF2](fonts/SandLinearA-Regular.woff2) |
+| Sand Linear B | 211 plus 57 shared Aegean characters | [TTF](fonts/SandLinearB-Regular.ttf) | [WOFF2](fonts/SandLinearB-Regular.woff2) |
+
+These standalone display fonts use the SIL Open Font License 1.1. See the [sign catalogue guide](historic/README.md) for sources, coverage, limitations and build instructions. The [original 36 Egyptian signs](egyptian/preview.html) retain their hand-drawn forms.
+
+### Sand Egyptian Future
+
+[Sand Egyptian Future](future/README.md) reimagines 114 signs, including 21 human figures with three selectable forms. It is a separate OFL display font. Download the [TTF](fonts/SandEgyptianFuture-Regular.ttf) or [WOFF2](fonts/SandEgyptianFuture-Regular.woff2).
+
+![Floating terminals and drone pilots in Sand Egyptian Future](future/specimen.png)
+
 ### Marain
 
 [Sand-Marain](marain/Sand-Marain-Regular.woff2) uses open curves. [Sand-Serif-Marain](marain/Sand-Serif-Marain-Regular.woff2) adds handwritten loops. Both use Latin letters as glyph keys. Uppercase keys draw the same shapes with heavier strokes.
@@ -138,6 +156,6 @@ python3 alphabet.py
 
 ## Design origins and license
 
-Terminus inspired the slashed zero and the distinction between `1`, `I` and `l`. Hand inspired the rounded strokes. Sand builds entirely from the original drawings in this repository. The build reads no external font files.
+Terminus inspired the slashed zero and the distinction between `1`, `I` and `l`. Hand inspired the rounded strokes. The three Latin faces build entirely from original drawings in this repository.
 
-Sand's source and font files use [GPL-3.0-only](LICENSE) with [additional permission for font embedding](FONT-EXCEPTION.md). The permission lets documents, websites, games, images and videos retain their own licenses. If you distribute a font file, including a self-hosted webfont, provide the license, the embedding permission and access to the corresponding source.
+Except for the OFL display fonts and their inputs described above, Sand’s source and font files use [GPL-3.0-only](LICENSE) with [additional permission for font embedding](FONT-EXCEPTION.md). The permission lets documents, websites, games, images and videos retain their own licenses. If you distribute a font file, including a self-hosted webfont, provide the license, the embedding permission and access to the corresponding source.

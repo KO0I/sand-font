@@ -22,3 +22,30 @@
   font-style: normal;
   font-display: swap;
 }
+
+@font-face {
+  font-family: "Sand Egyptian";
+  src: url("fonts/SandEgyptian-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+13000-1342F, U+13441-13446, U+13460-143FA;
+}
+
+@font-face {
+  font-family: "Sand Linear A";
+  src: url("fonts/SandLinearA-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+10600-10767, U+10100-1013F;
+}
+
+@font-face {
+  font-family: "Sand Linear B";
+  src: url("fonts/SandLinearB-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+10000-100FA, U+10100-1013F;
+}

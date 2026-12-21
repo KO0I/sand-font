@@ -1,0 +1,9 @@
+@font-face {
+  font-family: "Sand Egyptian Future";
+  src: url("SandEgyptianFuture-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+.sand-future { font-family: "Sand Egyptian Future", sans-serif; font-feature-settings: normal; }
+.sand-future.original { font-feature-settings: "ss01"; }
+.sand-future.masculine { font-feature-settings: "ss02"; }
+.sand-future.feminine { font-feature-settings: "ss03"; }

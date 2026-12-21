@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sand Egyptian Future</title>
+<style>
+/* FONTS */
+* {box-sizing:border-box}
+body {margin:0; font:20px/1.35 Sand; color:#edf5f5; background:#191822; color-scheme:dark}
+main {margin:auto; max-width:1152px; padding:24px}
+header,nav,.tools,footer {display:flex; flex-wrap:wrap; align-items:center; gap:9px}
+header {justify-content:space-between}
+h1 {font:37px Sand; margin:0}
+#total,output,button[aria-pressed=true] {color:#00ffff}
+nav {margin:18px 0 10px; border-block:1px solid #393642; padding:12px 0}
+button,input {font:inherit; background:#242330; border-radius:6px; color:inherit; border:1px solid #393642; padding:8px 11px}
+button {cursor:pointer}
+button:is(:hover,:focus-visible),input:focus-visible {outline:1px solid #00ffff}
+button[aria-pressed=true] {border-color:#00ffff}
+input {width:0; min-width:150px; flex:1}
+#grid {display:grid; grid-template-columns:repeat(auto-fill,minmax(244px,1fr)); gap:8px; margin:14px 0 30px}
+#grid button {border:0; display:grid; gap:6px; padding:13px 6px; font-size:19px}
+small,summary {font-size:16px; color:#b5c5cb}
+.pair {display:flex; justify-content:center; align-items:center; gap:10px; color:#b5c5cb}
+i,#line {font:80px/1.08 "Sand Egyptian Future"; font-feature-settings:var(--form,normal); color:#edf5f5}
+i:first-child {font-feature-settings:"ss01"; font-size:64px; color:#b5c5cb}
+#line {font-size:42px; height:62px; flex:1}
+output {display:block; margin:10px 0; font-size:17px; min-height:1.4em}
+pre {font:16px/1.4 Sand; white-space:pre-wrap; overflow-wrap:anywhere}
+@media(max-width:640px){
+ main{padding:14px}body{font-size:17px}h1{font-size:26px}
+ #grid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px}
+ #grid button{font-size:16px; padding:10px 2px}
+ i{font-size:16vw}i:first-child{font-size:12vw}
+ .pair{gap:4px} small{font-size:14px} #line{font-size:30px;min-width:100px}
+ input[type=search]{flex-basis:100%}
+}
+</style>
+<main>
+<header><h1>Sand Egyptian Future</h1><div id="total"></div></header>
+<nav aria-label="Figure style">
+<button data-form="normal" aria-pressed="true">Nonbinary</button>
+<button data-form="ss02" aria-pressed="false">Masculine</button>
+<button data-form="ss03" aria-pressed="false">Feminine</button>
+<button id="figures" aria-pressed="false">Figures only</button>
+<input type="search" aria-label="Search signs" placeholder="Name or code">
+</nav>
+<div class="tools">
+<input id="line" aria-label="Text to copy" autocomplete="off" spellcheck="false">
+<button id="copy">Copy</button><button id="clear">Clear</button>
+</div>
+<output>Select a pair to add its Unicode character. The right side shows the new drawing.</output>
+<section id="grid" aria-label="Original and future signs"></section>
+<details><summary>Using the font and license</summary><pre>Clipboard text keeps the Unicode characters. Use Sand Egyptian Future at the destination to see these drawings. The figure style is a font setting applied to the text.
+
+Default    Nonbinary
+ss01       Original Sand Egyptian signs
+ss02       Masculine
+ss03       Feminine
+
+LICENSES</pre></details>
+</main>
+<script>
+const signs = /* DATA */;
+const $ = sel => document.querySelector(sel);
+const grid = $('#grid'), line = $('#line'), info = $('output'), search = $('input[type=search]');
+const tabs = document.querySelectorAll('[data-form]');
+for(const tab of tabs) tab.onclick = () => {
+  for(const t of tabs) t.setAttribute('aria-pressed',t===tab);
+  const style=tab.dataset.form;
+  document.body.style.setProperty('--form',style==='normal'?'normal':'"'+style+'"');
+  info.value=tab.textContent+' figures selected.';
+};
+function render(){
+  const q = search.value.trim().toLowerCase();
+  grid.replaceChildren();
+  for(const [sign,code,original,name,human] of signs) {
+    if($('#figures').getAttribute('aria-pressed')==='true' && !human) continue;
+    if(![sign,code,original,name].join(' ').toLowerCase().includes(q)) continue;
+    const button=document.createElement('button');
+    const pair=document.createElement('div');
+    pair.className='pair';
+    pair.setAttribute('aria-hidden','true');
+    const glyph=document.createElement('i');
+    glyph.textContent=sign;
+    pair.append(glyph,'>',glyph.cloneNode(true));
+    const label=document.createElement('small');
+    label.textContent=code+' / '+original;
+    button.append(pair,name,label);
+    button.onclick=()=>{
+      line.setRangeText(sign,line.selectionStart,line.selectionEnd,'end');
+      line.scrollLeft=line.scrollWidth;
+      info.value=code+' / '+original+' > '+name;
+    };
+    grid.append(button);
+  }
+  $('#total').textContent=grid.childElementCount+' of '+signs.length+' signs';
+}
+$('#figures').onclick=e=>{
+  const btn=e.currentTarget;
+  btn.setAttribute('aria-pressed',btn.getAttribute('aria-pressed')!=='true');
+  render();
+};
+search.oninput=render;
+$('#clear').onclick=()=>{line.value=''; info.value='Choose a pair to add a sign.'};
+$('#copy').onclick=async()=>{
+  if(!line.value){info.value='Choose a sign first.';return;}
+  try {await navigator.clipboard.writeText(line.value);info.value='Copied as Unicode text.'}
+  catch {line.select();info.value='Use Copy on the selected text.'}
+};
+line.value=String.fromCodePoint(0x13610,0x13043,0x1333e,0x13aa0,0x13208);
+line.setSelectionRange(line.value.length,line.value.length);
+render();
+</script>
+</html>
