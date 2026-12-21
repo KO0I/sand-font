@@ -11,23 +11,47 @@ from PIL import Image, ImageDraw, ImageFont
 root=Path(__file__).resolve().parent/'fonts'
 required=set(ascii_letters+digits+punctuation+' ')
 required.update(chr(n) for n in range(0xA0,0x180))
-required.update(chr(n) for n in range(0x410,0x450))
-required.update('ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩαβγδεζηθικλμνξοπρςστυφχψω')
+cyrillic = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯЀЃЄІЇЈЌЍЎҐ'
+cyrillic += cyrillic.lower()
+required.update(cyrillic)
+greek = 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩαβγδεζηθικλμνξοπρςστυφχψωΆΈΉΊΌΎΏάέήίόύώΪΫϊϋΐΰ'
+required.update(greek)
 required.update('→←↑↓↔↕∞±≈≠≤≥°µ€‘’“”—…')
 
-def outlines(font):
-    result={}
-    gs=font.getGlyphSet()
-    for cp,name in font.getBestCmap().items():
-        recording=RecordingPen()
-        gs[name].draw(recording)
-        result[cp]=recording.value
-        bounds=BoundsPen(gs)
-        gs[name].draw(bounds)
+def outlines(desktop, web):
+    # Compare one pair at a time so the 11,172 syllable outlines need
+    # not stay in memory for the cross-family checks.
+    result = {}
+    a, b = desktop.getGlyphSet(), web.getGlyphSet()
+    for cp, name in desktop.getBestCmap().items():
+        left, right = RecordingPen(), RecordingPen()
+        a[name].draw(left)
+        b[name].draw(right)
+        assert left.value == right.value, chr(cp)
+        bounds = BoundsPen(a)
+        left.replay(bounds)
         if bounds.bounds:
-            left,bottom,right,top=bounds.bounds
-            assert 0<=left<right<=650 and -260<=bottom<top<=1060,(chr(cp),bounds.bounds)
+            x0, y0, x1, y1 = bounds.bounds
+            assert 0 <= x0 < x1 <= 650 and -260 <= y0 < y1 <= 1060, (chr(cp), bounds.bounds)
+        if 0xAC00 <= cp <= 0xD7A3:
+            assert bounds.bounds, chr(cp)
+        else:
+            result[cp] = left.value
     return result
+
+
+def check_hangul(font, face):
+    cmap = font.getBestCmap()
+    for start, stop in [(0x1100, 0x1113), (0x1161, 0x1176), (0x11A8, 0x11C3),
+                        (0x3131, 0x3164), (0xAC00, 0xD7A4)]:
+        assert all(cp in cmap for cp in range(start, stop))
+    # Distinguish every block, including doubled initials and final clusters.
+    samples = set()
+    for cp in range(0xAC00, 0xD7A4):
+        mask = face.getmask(chr(cp))
+        samples.add((mask.size, bytes(mask)))
+    assert len(samples) == 11172
+
 
 variants={}
 for family,filename,weight in [('Sand','Sand-Regular',400),
@@ -47,16 +71,23 @@ for family,filename,weight in [('Sand','Sand-Regular',400),
         assert 'Hand' not in str([n.toUnicode() for n in f['name'].names])
     assert a.getBestCmap()==b.getBestCmap()
     assert a['hmtx'].metrics==b['hmtx'].metrics
-    ap,bp=outlines(a),outlines(b)
-    assert ap==bp
+    ap=outlines(a,b)
     assert all(ap[ord(c)] for c in ascii_letters+digits+punctuation)
     assert len({str(ap[ord(c)]) for c in '0O1Ilit|'})==8
+    if family == 'Sand':
+        check_hangul(a, ImageFont.truetype(str(otf), 48, layout_engine=ImageFont.Layout.BASIC))
+        mkhedruli = 'აბგდევზთიკლმნოპჟრსტუფქღყშჩცძწჭხჯჰ'
+        mtavruli = mkhedruli.upper()
+        georgian = mkhedruli + mtavruli
+        for alphabet in (greek, cyrillic, georgian):
+            assert all(ap[ord(c)] for c in alphabet)
+            assert len({str(ap[ord(c)]) for c in alphabet}) == len(alphabet)
     variants[family]=ap
     for size in (14,16,20,32,60):
         face=ImageFont.truetype(str(otf),size)
         assert len({bytes(face.getmask(c)) for c in '0O1Ilit|'})==8,(family,size)
         assert all(face.getlength(c)==face.getlength('A') for c in ascii_letters+digits)
-    print(f'{family}: {len(ap)} mapped characters and equivalent OTF/WOFF2 outlines')
+    print(f'{family}: {len(a.getBestCmap())} mapped characters and equivalent OTF/WOFF2 outlines')
 assert all(variants['Sand'][ord(c)]!=variants['Sand-Serif'][ord(c)] for c in 'Ibghjklqy2')
 assert all(variants['Sand'][ord(c)]==variants['Sand-Serif'][ord(c)] for c in ascii_letters+digits if c not in 'Ibghjklqy2')
 print('All faces passed coverage, metrics, legibility and variant checks.')

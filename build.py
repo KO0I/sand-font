@@ -7,6 +7,8 @@ from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.boundsPen import BoundsPen
 from letters import BLACK, BLACK_DIGITS, BLACK_I_BAR, UPPER, LOWER, DIGITS, SERIF
 from symbols import SYMBOLS
+from georgian import MKHEDRULI, MTAVRULI
+import hangul
 from repertoire import MARKS, repertoire
 from strokes import char_string
 
@@ -48,27 +50,38 @@ def generate(serif, target, black=False):
     style = 'Black' if black else 'Regular'
     full = family+' '+style
     ps_name = family+'-'+style
-    version = '1.9' if serif else '1.4'
+    version = '1.6'
     drawings = {**UPPER, **LOWER, **DIGITS, **SYMBOLS}
     if serif:
+        version = '1.9'
         drawings.update(SERIF)
-    if black:
+    elif black:
+        version = '1.4'
         drawings.update(BLACK)
+    else:
+        drawings.update(MKHEDRULI)
+        drawings.update(MTAVRULI)
     glyphs = repertoire(drawings)
     glyphs['\u0000'] = [('M 115 22 L 535 22 L 535 698 L 115 698 Z M 151 78 L 499 642',0,0,1,38)]
     if black:
         glyphs = {c:black_paths(c, paths) for c,paths in glyphs.items()}
     mapping = {ord(c): f'uni{ord(c):04X}' for c in glyphs if c != '\u0000'}
-    order = ['.notdef'] + [mapping[k] for k in sorted(mapping)]
     strings = {'.notdef':char_string(glyphs['\u0000'],square=black)}
     strings.update({mapping[ord(c)]:char_string(paths,square=black) for c,paths in glyphs.items() if c != '\u0000'})
+    private = {}
+    if not serif and not black:
+        blocks, private['Subrs'] = hangul.compile_blocks(dict(hangul.glyphs()), ADVANCE)
+        for c, block in blocks.items():
+            mapping[ord(c)] = name = f'uni{ord(c):04X}'
+            strings[name] = block
+    order = ['.notdef'] + [mapping[k] for k in sorted(mapping)]
     fb = FontBuilder(1000,isTTF=False)
     fb.setupGlyphOrder(order)
     fb.setupCharacterMap(mapping)
     fb.setupCFF(ps_name, {
         'FullName':full, 'FamilyName':family, 'Weight':style,
         'version':version, 'Notice':LICENSE, 'isFixedPitch':True,
-    },strings,{})
+    },strings,private)
     metrics = {}
     for name, string in strings.items():
         pen = BoundsPen(None)
