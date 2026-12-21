@@ -89,3 +89,79 @@ for x,label,path in [(24,'Sand Regular',plain),(414,'Sand-Serif',serif),(804,'Sa
         face=ImageFont.truetype(str(path),size)
         d.text((x,baseline),sample,font=face,fill=colors['glyph'],anchor='ls')
 image.save(root/'styles.png',optimize=True)
+
+# Pair Greek cases, keeping both lowercase sigmas in the same cell.
+greek = [
+    ('Αα', 'Alpha'), ('Ββ', 'Beta'), ('Γγ', 'Gamma'), ('Δδ', 'Delta'), ('Εε', 'Epsilon'), ('Ζζ', 'Zeta'),
+    ('Ηη', 'Eta'), ('Θθ', 'Theta'), ('Ιι', 'Iota'), ('Κκ', 'Kappa'), ('Λλ', 'Lambda'), ('Μμ', 'Mu'),
+    ('Νν', 'Nu'), ('Ξξ', 'Xi'), ('Οο', 'Omicron'), ('Ππ', 'Pi'), ('Ρρ', 'Rho'), ('Σσς', 'Sigma'),
+    ('Ττ', 'Tau'), ('Υυ', 'Upsilon'), ('Φφ', 'Phi'), ('Χχ', 'Chi'), ('Ψψ', 'Psi'), ('Ωω', 'Omega'),
+]
+image = Image.new('RGB', (1560, 1184), colors['background'])
+d = ImageDraw.Draw(image)
+text(52, 38, 'Ελληνικά', plain, 68, colors['heading'])
+text(1050, 65, 'SAND REGULAR  /  GREEK', plain, 31, colors['accent'])
+pairs = ImageFont.truetype(str(plain), 104)
+names = ImageFont.truetype(str(plain), 28)
+d.rounded_rectangle((36, 150, 1524, 878), radius=15, fill=colors['card'])
+for i, (letters, name) in enumerate(greek):
+    row, col = divmod(i, 6)
+    x, y = 36 + col * 248, 150 + row * 182
+    if col:
+        d.line((x, y + 22, x, y + 160), fill=colors['rule'])
+    if row and not col:
+        d.line((58, y, 1502, y), fill=colors['rule'])
+    d.text((x + 124, y + 100), letters, font=pairs, anchor='ms', fill=colors['glyph'])
+    d.text((x + 124, y + 158), name, font=names, anchor='ms', fill=colors['label'])
+text(52, 926, 'ΆΈΉΊΌΎΏ   άέήίόύώ   ΪΫ   ϊϋ   ΐΰ', plain, 60, colors['accent'])
+text(52, 1050, 'Στις αρχές Μαΐου ο ήλιος δύει αργά.', plain, 56)
+image.save(root/'greek.png', optimize=True)
+
+def regular_text(x, y, value, size, color, anchor='ls'):
+    face = ImageFont.truetype(str(plain), size)
+    d.text((x, y), value, font=face, fill=colors[color], anchor=anchor)
+
+# Show the Russian alphabet first, followed by the other Cyrillic pairs.
+russian = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'
+image = Image.new('RGB', (1920, 1060), colors['background'])
+d = ImageDraw.Draw(image)
+regular_text(56, 105, 'Кириллица', 84, 'heading')
+regular_text(1864, 102, 'SAND REGULAR  /  CYRILLIC', 37, 'accent', 'rs')
+d.rounded_rectangle((36, 160, 1884, 670), radius=18, fill=colors['card'])
+for i, ch in enumerate(russian):
+    row, col = divmod(i, 11)
+    x, y = 36 + 168 * col, 160 + 170 * row
+    if col:
+        d.line((x, y + 24, x, y + 146), fill=colors['rule'], width=2)
+    elif row:
+        d.line((60, y, 1860, y), fill=colors['rule'], width=2)
+    regular_text(x + 84, y + 119, ch + ch.lower(), 102, 'glyph', 'ms')
+regular_text(56, 746, 'ADDITIONAL CYRILLIC LETTERS', 29, 'label')
+for i, ch in enumerate('ЀЃЄІЇЈЌЍЎҐ'):
+    regular_text(128 + i * 185, 849, ch + ch.lower(), 78, 'accent', 'ms')
+d.line((56, 905, 1864, 905), fill=colors['rule'], width=2)
+regular_text(56, 997, 'Ёжик нашёл под ёлкой жёлтый лист.', 72, 'glyph')
+image.save(root/'cyrillic.png', optimize=True)
+
+# Georgian sits in two tiers so the capitals and their corresponding
+# Mkhedruli letters can be compared even when only the height changes.
+mkhedruli = 'აბგდევზთიკლმნოპჟრსტუფქღყშჩცძწჭხჯჰ'
+image = Image.new('RGB', (1920, 1320), colors['background'])
+d = ImageDraw.Draw(image)
+regular_text(56, 110, 'ქართული ანბანი', 86, 'heading')
+regular_text(1864, 72, 'SAND REGULAR  /  GEORGIAN', 39, 'heading', 'rs')
+regular_text(1545, 127, 'Mtavruli', 32, 'accent', 'rs')
+regular_text(1864, 127, 'Mkhedruli', 32, 'glyph', 'rs')
+d.rounded_rectangle((36, 180, 1884, 1140), radius=18, fill=colors['card'])
+for i, letter in enumerate(mkhedruli):
+    row, col = divmod(i, 11)
+    x, y = 36 + 168 * col, 180 + 320 * row
+    if col:
+        d.line((x, y + 25, x, y + 295), fill=colors['rule'], width=2)
+    elif row:
+        d.line((60, y, 1860, y), fill=colors['rule'], width=2)
+    regular_text(x + 84, y + 126, letter.upper(), 125, 'accent', 'ms')
+    regular_text(x + 84, y + 254, letter, 125, 'glyph', 'ms')
+regular_text(56, 1257, 'გამარჯობა, საქართველო!', 75, 'glyph')
+regular_text(1864, 1257, 'Hello, Georgia!', 41, 'label', 'rs')
+image.save(root/'georgian.png', optimize=True)
