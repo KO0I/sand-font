@@ -149,11 +149,18 @@ def char_string(paths, advance=650, *, square=False):
     for data, dx, dy, scale, width in paths:
         for points, closed in read_paths(data):
             transformed = [(x*scale+dx,y*scale+dy) for x,y in points]
+            if closed and width == 0:
+                contour(pen, transformed)
+                continue
             # Short, detached vertical strokes are the dots in the glyph
             # drawings (including umlauts and punctuation).
             dot = (not closed and len(points) == 2
                    and points[0][0] == points[1][0]
                    and distance(*points) <= 20)
-            stroke(pen,transformed,closed,width*scale*(1.3 if dot else 1),
+            if dot and points[0][1] == 721:
+                dot_width = 195 if square else 65
+            else:
+                dot_width = width * (1.3 if dot else 1)
+            stroke(pen,transformed,closed,scale*dot_width,
                    square_cap if square and not dot else semicircle)
     return pen.getCharString()

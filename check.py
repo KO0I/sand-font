@@ -57,8 +57,8 @@ for family,filename,weight in [('Sand','Sand-Regular',400),
         assert len({bytes(face.getmask(c)) for c in '0O1Ilit|'})==8,(family,size)
         assert all(face.getlength(c)==face.getlength('A') for c in ascii_letters+digits)
     print(f'{family}: {len(ap)} mapped characters and equivalent OTF/WOFF2 outlines')
-assert all(variants['Sand'][ord(c)]!=variants['Sand-Serif'][ord(c)] for c in 'bghjklqy2')
-assert all(variants['Sand'][ord(c)]==variants['Sand-Serif'][ord(c)] for c in ascii_letters+digits if c not in 'bghjklqy2')
+assert all(variants['Sand'][ord(c)]!=variants['Sand-Serif'][ord(c)] for c in 'Ibghjklqy2')
+assert all(variants['Sand'][ord(c)]==variants['Sand-Serif'][ord(c)] for c in ascii_letters+digits if c not in 'Ibghjklqy2')
 print('All faces passed coverage, metrics, legibility and variant checks.')
 
 
@@ -164,5 +164,25 @@ ink=mask.point(lambda p:255 if p>=128 else 0)
 left,top,right,bottom=ink.getbbox()
 assert 280 <= right-left <= 310
 assert 165 <= ink.crop((0,440,650,441)).histogram()[255] <= 175
-for row in (top,bottom-1):
-    assert ink.crop((left,row,right,row+1)).getextrema()==(255,255)
+assert ink.crop((left,bottom-1,right,bottom)).getextrema()==(255,255)
+
+# The upper wave is shared. Only Sand-Serif repeats it at the baseline.
+for filename in ('Sand-Regular','Sand-Serif-Regular','Sand-Black'):
+    face=ImageFont.truetype(str(root/(filename+'.otf')),1000)
+    mask=Image.new('L',(650,900))
+    ImageDraw.Draw(mask).text((0,830),'I',font=face,fill=255,anchor='ls')
+    a,b=[mask.crop((x,0,x+1,900)).getbbox() for x in (235,415)]
+    assert b[1]-a[1] > 30, filename
+    if filename=='Sand-Serif-Regular':
+        assert b[3]-a[3] > 30
+    else:
+        assert a[3]==b[3]
+
+# Upper accents must clear the base glyph, including at display weight.
+for filename in ('Sand-Regular','Sand-Serif-Regular','Sand-Black'):
+    face=ImageFont.truetype(str(root/(filename+'.otf')),80)
+    for char in 'ijäëïöüÉÑčšÿёÍÌÏĨ':
+        ink=glyph_raster(face,char,85,15)
+        rows=[bool(ink.crop((0,y,100,y+1)).getbbox()) for y in range(100)]
+        assert sum(on and not prev for prev,on in zip([False]+rows,rows))>=2,(filename,char)
+print('Upper accents and dots clear their base letters.')

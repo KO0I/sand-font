@@ -8,7 +8,7 @@ EXTRA = {
     'Đ': 'M 145 22 L 145 698 L 302 698 C 485 698 541 569 541 360 C 541 151 485 22 302 22 Z M 65 345 L 315 345',
     'đ': 'M 525 728 L 525 22 M 525 342 C 499 461 426 533 309 528 C 175 522 113 410 113 269 C 113 124 175 17 312 17 C 428 17 500 86 525 190 M 350 620 L 592 620',
     'Ĳ': 'M 150 698 L 150 22 M 77 698 L 223 698 M 77 22 L 223 22 M 512 698 L 512 162 Q 512 22 402 22 Q 302 22 290 136',
-    'ĳ': 'M 195 515 L 195 95 Q 195 22 257 22 M 195 681 L 195 700 M 458 515 L 458 -100 Q 458 -209 347 -209 M 458 681 L 458 700',
+    'ĳ': 'M 195 515 L 195 95 Q 195 22 257 22 M 195 721 L 195 740 M 458 515 L 458 -100 Q 458 -209 347 -209 M 458 721 L 458 740',
     'Ŀ': 'M 133 698 L 133 22 L 531 22 M 431 360 L 431 376',
     'ŀ': 'M 235 728 L 235 95 Q 235 22 308 22 L 353 22 M 451 360 L 451 376',
     'ŉ': 'M 90 710 Q 99 635 55 582 M 190 22 L 190 515 M 190 325 Q 256 528 376 528 Q 543 528 543 349 L 543 22',
@@ -106,7 +106,7 @@ def repertoire(drawings):
     for c in ('‐','‑'):
         data[c] = data['-']
     for mark,spacing in [('\u0308','¨'),('\u0304','¯'),('\u0301','´'),('\u0327','¸')]:
-        data[spacing] = [stroke(MARKS[mark],dy=0 if spacing=='¸' else 580)]
+        data[spacing] = [stroke(MARKS[mark],dy=0 if spacing=='¸' else 630,width=50)]
     # Original accent shapes are composed with the base letter within its cell.
     for cp in list(range(0x00C0,0x0180))+list(range(0x0386,0x03CF))+list(range(0x0400,0x0460)):
         c = chr(cp)
@@ -122,9 +122,9 @@ def repertoire(drawings):
         top = max(y*scale+dy for path,dx,dy,scale,width in paths for pts,_ in read_paths(path) for x,y in pts)
         for mark in decomp[1:]:
             if mark in ('\u0327','\u0328'):
-                paths.append(stroke(MARKS[mark]))
+                paths.append(stroke(MARKS[mark],width=50))
             else:
-                paths.append(stroke(MARKS[mark],dy=top+60))
+                paths.append(stroke(MARKS[mark],dy=top+110,width=50))
                 top += 192
         data[c] = paths
     return data

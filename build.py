@@ -5,9 +5,9 @@ from pathlib import Path
 import argparse
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.boundsPen import BoundsPen
-from letters import BLACK, UPPER, LOWER, DIGITS, SERIF
+from letters import BLACK, BLACK_I_BAR, UPPER, LOWER, DIGITS, SERIF
 from symbols import SYMBOLS
-from repertoire import repertoire
+from repertoire import MARKS, repertoire
 from strokes import char_string
 
 ROOT = Path(__file__).resolve().parent
@@ -25,15 +25,28 @@ def black_paths(char, paths):
         width = 164
     elif char in 'MW':
         width = 149
-    return [(path, 39 + .88*x, 43 + .88*y, .88*scale, min(width, weight*3) if weight < 38 else width)
-            for path,x,y,scale,weight in paths]
+    result = []
+    has_i_bar = any(path == BLACK["I"] for path, *_ in paths)
+    for path,x,y,scale,weight in paths:
+        if path == BLACK['I']:
+            result.append((BLACK_I_BAR, 39 + .88*x, 43 + .88*y, .88*scale, 0))
+        thickness = min(width, weight*3) if weight < 38 else width
+        if path in MARKS.values():
+            # Leave air above the heavier capitals and between paired dots.
+            thickness = 88
+            if y > 0:
+                y += 64
+                if has_i_bar:
+                    y = max(y, 930)
+        result.append((path, 39 + .88*x, 43 + .88*y, .88*scale, thickness))
+    return result
 
 def generate(serif, target, black=False):
     family = 'Sand-Serif' if serif else 'Sand'
     style = 'Black' if black else 'Regular'
     full = family+' '+style
     ps_name = family+'-'+style
-    version = '1.8' if serif else '1.3'
+    version = '1.9' if serif else '1.4'
     drawings = {**UPPER, **LOWER, **DIGITS, **SYMBOLS}
     if serif:
         drawings.update(SERIF)
