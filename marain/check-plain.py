@@ -35,7 +35,7 @@ def enclosed_regions(bits):
     return int(np.count_nonzero(areas > 2))
 
 
-def check_handwriting_feature(font):
+def check_grid_feature(font):
     cmap = font.getBestCmap()
     table = font['GSUB'].table
     record = next(record for record in table.FeatureList.FeatureRecord if record.FeatureTag == 'ss02')
@@ -43,7 +43,7 @@ def check_handwriting_feature(font):
     for index in record.Feature.LookupListIndex:
         for subtable in table.LookupList.Lookup[index].SubTable:
             mapping.update(subtable.mapping)
-    expected = {cmap[ord(digit)]: cmap[ord(digit)] + '.handwriting' for digit in digits[3:]}
+    expected = {cmap[ord(digit)]: cmap[ord(digit)] + '.grid' for digit in digits[3:9]}
     assert mapping == expected
 
 
@@ -80,19 +80,28 @@ def check_tallies(path):
 
 
 def check_shorthand(mask, digit):
-    if digit == '0':
+    if digit in '09':
         check_ring_positions(mask, [(400, 350)])
         y, x = np.where(mask)
         assert np.ptp(x) > 800 and abs(int(np.ptp(y)) - int(np.ptp(x))) < 3
         return
-    rows, remainder = divmod(int(digit), 3)
-    shorthand = [(400, 582.5 - 232.5 * row) for row in range(rows)]
-    shorthand.extend((167.5 + 232.5 * col, 582.5 - 232.5 * rows)
-                     for col in range(remainder))
-    labels = check_ring_positions(mask, shorthand)
-    wide_rings = sum((x.stop - x.start) > 2.5 * (y.stop - y.start)
-                     for y, x in ndimage.find_objects(labels))
-    assert wide_rings == rows, digit
+    top, middle, bottom = 582.5, 350, 117.5
+    left, center = 167.5, 400
+    positions = {
+        '1': [(left, top)],
+        '2': [(left, top), (center, top)],
+        '3': [(center, top)],
+        '4': [(center, top), (left, middle)],
+        '5': [(center, top), (center, middle), (left, bottom)],
+        '6': [(center, top), (center, bottom)],
+        '7': [(center, top), (left, middle), (center, bottom)],
+        '8': [(center, top), (left, middle), (center, middle), (center, bottom)],
+    }
+    labels = check_ring_positions(mask, positions[digit])
+    for y, x in ndimage.find_objects(labels):
+        wide = (x.stop - x.start) > 2.5 * (y.stop - y.start)
+        row = round((y.start + y.stop) / 2)
+        assert wide == (int(digit) >= 3 and row < 400 or int(digit) >= 6 and row > 700), digit
 
 
 def check_game():
@@ -106,6 +115,7 @@ def check_game():
         assert font['name'].getDebugName(1) == 'RFL Marain'
         assert font['head'].unitsPerEm == 800
         assert (font['hhea'].ascent, font['hhea'].descent) == (700, -100)
+    assert outline(desktop.getGlyphSet(), cmap[48]) == outline(desktop.getGlyphSet(), cmap[57])
     for name in desktop.getGlyphOrder():
         assert outline(desktop.getGlyphSet(), name) == outline(web.getGlyphSet(), name)
         glyph = desktop['glyf'][name]
@@ -117,7 +127,7 @@ def check_game():
         check_shorthand(raster(face, digit, 1000) > 127, digit)
     for size in (12, 16, 20, 32):
         face = ImageFont.truetype(str(path), size)
-        for keys in (digits, ascii_lowercase, ascii_uppercase, SHIFT_KEYS):
+        for keys in (digits[:9], ascii_lowercase, ascii_uppercase, SHIFT_KEYS):
             assert len({raster(face, k, size).tobytes() for k in keys}) == len(keys)
     print('RFL Marain matches in TTF and WOFF with a full zero ring and one ellipse per triple.')
 
@@ -129,10 +139,10 @@ def check_numerals(desktop):
     fonts = (TTFont(serif_path), TTFont(serif_path.with_suffix('.woff2')))
     for font in fonts:
         assert font.getBestCmap() == cmap
-        check_handwriting_feature(font)
+        check_grid_feature(font)
         for digit in digits + SHIFT_KEYS:
             name = cmap[ord(digit)]
-            names = [name, name + '.handwriting'] if digit in digits[3:] else [name]
+            names = [name, name + '.grid'] if digit in digits[3:9] else [name]
             for name in names:
                 assert outline(font.getGlyphSet(), name) == outline(glyphs, name), digit
                 assert font['hmtx'][name] == desktop['hmtx'][name], digit
@@ -141,29 +151,29 @@ def check_numerals(desktop):
         check_tallies(path)
         face = ImageFont.truetype(str(path), 1000, layout_engine=ImageFont.Layout.RAQM)
         for digit in digits:
-            count = max(1, int(digit))
+            count = max(1, int(digit) % 9)
             mask = raster(face, digit, 1000) > 127
-            locations = [(400, 350)] if digit == '0' else [
+            locations = [(400, 350)] if digit in '09' else [
                 (167.5 + 232.5 * (index % 3), 582.5 - 232.5 * (index // 3))
                 for index in range(count)
             ]
-            check_ring_positions(mask, locations)
+            check_shorthand(mask, digit)
             alternate = raster(face, digit, 1000, ['ss02']) > 127
-            if digit in '012':
+            if digit in '0129':
                 assert np.array_equal(mask, alternate), digit
                 continue
-            check_shorthand(alternate, digit)
+            check_ring_positions(alternate, locations)
 
         for size in (12, 16, 20, 32):
             face = ImageFont.truetype(str(path), size, layout_engine=ImageFont.Layout.RAQM)
             for feature in (None, ['ss02']):
                 masks = {raster(face, digit, size, feature).tobytes() for digit in digits}
-                assert len(masks) == 10, (path, size, feature)
+                assert len(masks) == 9, (path, size, feature)
 
     zero = desktop['glyf'][cmap[ord('0')]]
     one = desktop['glyf'][cmap[ord('1')]]
     assert zero.xMax - zero.xMin > 3 * (one.xMax - one.xMin)
-    print('Both families match for circles, handwritten ellipses and all nine shifted tallies.')
+    print('Both families match for circles, nonary ellipses and all nine shifted tallies.')
 
 
 def main():
@@ -176,11 +186,12 @@ def main():
         assert font['name'].getDebugName(1) == 'Sand-Marain'
         assert font['head'].unitsPerEm == 800
         assert {record.FeatureTag for record in font['GSUB'].table.FeatureList.FeatureRecord} == {'ss02'}
-        check_handwriting_feature(font)
+        check_grid_feature(font)
         assert all(advance == 900 for advance, _ in font['hmtx'].metrics.values())
     assert desktop['hmtx'].metrics == web['hmtx'].metrics
 
     original, compressed = desktop.getGlyphSet(), web.getGlyphSet()
+    assert outline(desktop.getGlyphSet(), cmap[48]) == outline(desktop.getGlyphSet(), cmap[57])
     for name in desktop.getGlyphOrder():
         assert outline(original, name) == outline(compressed, name), name
 

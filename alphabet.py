@@ -1,88 +1,91 @@
 #!/usr/bin/env python3
 """Show the original Sand alphabet, numbers, programming characters and text."""
 
+import json
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 root=Path(__file__).resolve().parent
+colors=json.loads((root/'specimen-colors.json').read_text())
 fonts=root/'fonts'
 plain=fonts/'Sand-Regular.otf'
 serif=fonts/'Sand-Serif-Regular.otf'
-image=Image.new('RGB',(1600,1320),'#101b24')
+assert ImageFont.truetype(str(plain),30).getname() == ('Sand','Regular')
+image=Image.new('RGB',(1600,1320),colors['background'])
 d=ImageDraw.Draw(image)
 
-def text(x,y,value,font,size,color='#edf5f6'):
+def text(x,y,value,font,size,color=colors['glyph']):
     face=ImageFont.truetype(str(font),size)
     assert face.getlength(value) < 1520-x, (value,face.getlength(value))
     d.text((x,y),value,font=face,fill=color,anchor='lt')
 
 text(48,35,'SAND',plain,65)
-text(48,115,'Original monospaced typeface  /  Regular weight',plain,28,'#9ebdc3')
+text(48,115,'Original monospaced typeface  /  Regular weight',plain,28,colors['label'])
 for y,name,path in [(178,'SAND',plain),(710,'SAND-SERIF',serif)]:
-    d.rounded_rectangle((32,y,1568,y+498),radius=15,fill='#182932')
-    text(62,y+23,name,plain,30,'#81d8c6')
+    d.rounded_rectangle((32,y,1568,y+498),radius=15,fill=colors['card'])
+    text(62,y+23,name,plain,30,colors['accent'])
     text(62,y+96,'ABCDEFGHIJKLMNOPQRSTUVWXYZ',path,60)
     text(62,y+185,'abcdefghijklmnopqrstuvwxyz',path,60)
     text(62,y+281,'0123456789  O0  1Il|  time',path,55)
     text(62,y+365,'hello hike  {}[]() <> != + - * /',path,35)
     text(62,y+426,'Grüße · café · Привет · Δx = 1.25 μm → ∞',path,31)
-text(48,1250,'Independent glyph source  /  GPLv3',plain,25,'#9ebdc3')
+text(48,1250,'Independent glyph source  /  GPLv3',plain,25,colors['label'])
 image.save(root/'alphabet.png',optimize=True)
 
 # Compare the descenders at headline and reading sizes on common baselines.
-image=Image.new('RGB',(1460,860),'#101b24')
+image=Image.new('RGB',(1460,860),colors['background'])
 d=ImageDraw.Draw(image)
 text(55,37,'SAND  /  DESCENDERS',plain,43)
-text(55,96,'Looped g j y and reversed q in Sand-Serif',plain,26,'#9ebdc3')
+text(55,96,'Looped g j y and reversed q in Sand-Serif',plain,26,colors['label'])
 for top,name,path in [(151,'SAND',plain),(505,'SAND-SERIF',serif)]:
-    d.rounded_rectangle((32,top,1428,top+320),radius=15,fill='#182932')
-    text(55,top+22,name,plain,30,'#81d8c6')
+    d.rounded_rectangle((32,top,1428,top+320),radius=15,fill=colors['card'])
+    text(55,top+22,name,plain,30,colors['accent'])
     baseline=top+170
-    d.line((55,baseline,1395,baseline),fill='#35505b',width=1)
+    d.line((55,baseline,1395,baseline),fill=colors['rule'],width=1)
     face=ImageFont.truetype(str(path),110)
     for index,char in enumerate('gjyqp'):
-        d.text((210+index*242,baseline),char,font=face,fill='#edf5f6',anchor='ms')
+        d.text((210+index*242,baseline),char,font=face,fill=colors['glyph'],anchor='ms')
     text(55,top+222,'joy  gray  quick  zigzag',path,47)
-    text(55,top+282,'joy  gray  quick  zigzag',path,26,'#c5dfe3')
+    text(55,top+282,'joy  gray  quick  zigzag',path,26,colors['label'])
 image.save(root/'descenders.png',optimize=True)
 
 
 # Compare all four ascenders and four descenders in the same cell spacing.
-image=Image.new('RGB',(1620,940),'#101b24')
+image=Image.new('RGB',(1620,940),colors['background'])
 d=ImageDraw.Draw(image)
 text(55,37,'SAND  /  LOOPED LETTERS',plain,43)
-text(55,99,'Entry and return strokes through each loop',plain,26,'#9ebdc3')
+text(55,99,'Entry and return strokes through each loop',plain,26,colors['label'])
 for top,name,path in [(150,'SAND',plain),(553,'SAND-SERIF',serif)]:
-    d.rounded_rectangle((32,top,1588,top+365),radius=15,fill='#182932')
-    text(55,top+22,name,plain,30,'#81d8c6')
+    d.rounded_rectangle((32,top,1588,top+365),radius=15,fill=colors['card'])
+    text(55,top+22,name,plain,30,colors['accent'])
     baseline=top+191
-    d.line((55,baseline,1560,baseline),fill='#35505b',width=1)
+    d.line((55,baseline,1560,baseline),fill=colors['rule'],width=1)
     face=ImageFont.truetype(str(path),140)
     for x,char in zip((145,335,525,715,905,1095,1285,1475),'bhklgjyq'):
-        d.text((x,baseline),char,font=face,fill='#edf5f6',anchor='ms')
+        d.text((x,baseline),char,font=face,fill=colors['glyph'],anchor='ms')
     text(55,top+245,'black  hill  joy  gray  quick',path,49)
-    text(55,top+322,'black  hill  joy  gray  quick',path,25,'#c5dfe3')
+    text(55,top+322,'black  hill  joy  gray  quick',path,25,colors['label'])
 image.save(root/'loops.png',optimize=True)
 
 # Compare the handwritten numeral with its regular companion.
-image=Image.new('RGB',(1460,900),'#101b24')
+image=Image.new('RGB',(1460,900),colors['background'])
 d=ImageDraw.Draw(image)
 text(55,37,'SAND  /  NUMERALS',plain,43)
-text(55,99,'Looped two in Sand-Serif',plain,26,'#9ebdc3')
+text(55,99,'Looped two in Sand-Serif',plain,26,colors['label'])
 for top,name,path in [(150,'SAND',plain),(530,'SAND-SERIF',serif)]:
-    d.rounded_rectangle((32,top,1428,top+338),radius=15,fill='#182932')
-    text(55,top+22,name,plain,30,'#81d8c6')
+    d.rounded_rectangle((32,top,1428,top+338),radius=15,fill=colors['card'])
+    text(55,top+22,name,plain,30,colors['accent'])
     text(70,top+75,'2   2026',path,136)
     text(55,top+237,'0123456789   12/20/2026',path,48)
-    text(55,top+295,'2.02   12.2   ²  ½',path,26,'#c5dfe3')
+    text(55,top+295,'2.02   12.2   ²  ½',path,26,colors['label'])
 image.save(root/'numerals.png',optimize=True)
 
 # Compare the capital I, numeral 1 and lowercase l at the same size.
-image=Image.new('RGB',(1170,378),'#101b24')
+image=Image.new('RGB',(1170,378),colors['background'])
 d=ImageDraw.Draw(image)
 for x,label,path in [(24,'Sand Regular',plain),(414,'Sand-Serif',serif),(804,'Sand Black',fonts/'Sand-Black.otf')]:
-    text(x,20,label,plain,26,'#81d8c6')
+    text(x,20,label,plain,26,colors['accent'])
     for baseline,size,sample in [(202,157,'I1l'),(286,57,'CHIPCHIRP'),(350,35,'Illinois  I/O')]:
         face=ImageFont.truetype(str(path),size)
-        d.text((x,baseline),sample,font=face,fill='#edf5f6',anchor='ls')
+        d.text((x,baseline),sample,font=face,fill=colors['glyph'],anchor='ls')
 image.save(root/'styles.png',optimize=True)
