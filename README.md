@@ -107,11 +107,13 @@ The stylesheet registers Sand Black under its own family name. Select `"Sand Bla
 
 [Sand-Marain](marain/Sand-Marain-Regular.woff2) uses open curves. [Sand-Serif-Marain](marain/Sand-Serif-Marain-Regular.woff2) adds handwritten loops. Both use Latin letters as glyph keys. Uppercase keys draw the same shapes with heavier strokes.
 
+[Count in base nine](marain/README.md#counting-in-base-nine) with small rings for units and horizontal ellipses for groups of three. After eight, the units digit returns to the large zero ring.
+
 Apply these fonts only to Marain text. On a US keyboard, Shift plus the number keys 1 through 9 produces tallies. For example, `!` draws the first tally. The separate RFL Marain game face keeps the punctuation.
 
-![Sand-Marain webfont with open lowercase forms, a capital A and circular numerals](marain/sand-marain-preview.png)
+![Sand-Marain webfont with open lowercase forms, a capital A and base-nine numerals](marain/sand-marain-preview.png)
 
-![Sand-Serif-Marain webfont with looped stems, both lowercase z forms and circular numerals](marain/lowercase-specimen.png)
+![Sand-Serif-Marain webfont with looped stems, both lowercase z forms and base-nine numerals](marain/lowercase-specimen.png)
 
 [RFL Marain](marain/RFL-Marain-Regular.woff) uses heavier strokes for cockpit displays and one ellipse for each group of three.
 

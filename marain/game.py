@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
-from build import HERE, expand_stroke, handwriting_numeral_stroke, numeral_stroke
+from build import HERE, expand_stroke, numeral_stroke
 
 
 # The HUD uses narrow punctuation and wider letters. Preserve those advances
@@ -73,9 +73,8 @@ def build_game():
         for key, path in letters.items():
             add(key, path, 54)
             add(key.upper(), path, 72)
-        add('0', numeral_stroke('0'), 54)
-        for key in digits[1:]:
-            add(key, handwriting_numeral_stroke(key), 48)
+        for key in digits:
+            add(key, numeral_stroke(key), 54 if key in '09' else 48)
         for key, (advance, path) in MARKS.items():
             add(key, path, 54, advance)
         for alternate, key in [('’', "'"), ('‘', "'"), ('“', '"'), ('”', '"'), ('−', '-')]:
@@ -88,14 +87,14 @@ def build_game():
     fb.setupHorizontalMetrics(metrics)
     fb.setupHorizontalHeader(ascent=700, descent=-100)
     fb.setupNameTable({'familyName': 'RFL Marain', 'styleName': 'Regular',
-                       'uniqueFontIdentifier': 'RFL-Marain-2.0', 'fullName': 'RFL Marain Regular',
-                       'psName': 'RFL-Marain-Regular', 'version': 'Version 2.000',
+                       'uniqueFontIdentifier': 'RFL-Marain-2.1', 'fullName': 'RFL Marain Regular',
+                       'psName': 'RFL-Marain-Regular', 'version': 'Version 2.100',
                        'copyright': 'Sand contributors, 2026',
                        'licenseDescription': 'GPL-3.0-only with the Sand font embedding permission',
                        'licenseInfoURL': 'https://github.com/KO0I/sand-font/blob/main/FONT-EXCEPTION.md'})
     fb.setupOS2(sTypoAscender=700, sTypoDescender=-100, usWinAscent=700, usWinDescent=100)
     fb.setupPost()
-    fb.font['head'].fontRevision = 2.0
+    fb.font['head'].fontRevision = 2.1
     for flavor in (None, 'woff'):
         fb.font.flavor = flavor
         fb.font.save(HERE / ('RFL-Marain-Regular.' + (flavor or 'ttf')))

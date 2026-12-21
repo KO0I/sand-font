@@ -21,8 +21,8 @@ def main():
     page = Image.new('RGB', (1664, 984), colors['background'])
     draw = ImageDraw.Draw(page)
     draw.text((50, 30), 'RFL Marain', font=title, fill=colors['accent'])
-    draw.text((1614, 57), 'Game face   /   2.0', font=label, anchor='rm', fill=colors['label'])
-    for row, symbols in enumerate((digits, ascii_lowercase[:13], ascii_lowercase[13:])):
+    draw.text((1614, 57), 'Game face   /   2.1', font=label, anchor='rm', fill=colors['label'])
+    for row, symbols in enumerate((digits[1:9] + '0', ascii_lowercase[:13], ascii_lowercase[13:])):
         top = (120, 372, 676)[row]
         step = 1560 / len(symbols)
         for i, key in enumerate(symbols):
