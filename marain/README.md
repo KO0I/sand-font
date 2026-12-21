@@ -1,8 +1,8 @@
-# Sand-Serif-Marain v0.4
+# Sand-Serif-Marain v0.5
 
 Original handwritten lowercase Marain designs with refined curves, a simplified k and x, and a looped z alternate (OpenType ss01 and salt).
 
-The standalone fonts cover lowercase a–z and space. Build them from strokes.json with Python, fontTools, Brotli and Inkscape.
+The standalone fonts cover lowercase a–z, heavier capitals A–Z and space. Build them from strokes.json with Python, fontTools, Brotli and Inkscape.
 
 ```sh
 python3 marain/build.py
@@ -13,3 +13,5 @@ python3 marain/build.py
 ![Lowercase specimen](lowercase-specimen.png)
 
 Released under the repository license and font embedding permission.
+
+![Uppercase and lowercase](alphabet.png)

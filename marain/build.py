@@ -25,7 +25,7 @@ SCALE = 7.75
 STROKE_WIDTH = 30  # Sand-Serif uses 38 units on a 1000-unit em.
 
 
-def expand_stroke(centerline, temporary):
+def expand_stroke(centerline, temporary, width=STROKE_WIDTH):
     # All glyphs share the same scale and stem positions. The 10–90 grid
     # spans the 40–660 centerline height in the original 800-unit em.
     svg_pen = SVGPathPen(None)
@@ -33,7 +33,7 @@ def expand_stroke(centerline, temporary):
                                                 400 - 50 * SCALE, 350 - 50 * SCALE)))
     svg = ET.Element('svg', xmlns=SVG, width='900', height='700', viewBox='0 0 900 700')
     ET.SubElement(svg, 'path', d=svg_pen.getCommands(), fill='none', stroke='#000000', **{
-        'stroke-width': str(STROKE_WIDTH), 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+        'stroke-width': str(width), 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
     })
     source, target = temporary / 'stroke.svg', temporary / 'outline.svg'
     ET.ElementTree(svg).write(source, encoding='utf-8', xml_declaration=True)
@@ -60,7 +60,7 @@ def expand_stroke(centerline, temporary):
 
 
 def main():
-    cmap = {ord(c): f'uni{ord(c):04X}' for c in ascii_lowercase}
+    cmap = {ord(c): f'uni{ord(c):04X}' for c in ascii_lowercase + ascii_lowercase.upper()}
     alternate = cmap[ord('z')] + '.loop'
     glyphs = {'.notdef': TTGlyphPen(None).glyph(), 'space': TTGlyphPen(None).glyph()}
     cmap[32] = 'space'
@@ -68,6 +68,8 @@ def main():
         for character, path in STROKES.items():
             name = alternate if character == 'z.loop' else cmap[ord(character)]
             glyphs[name] = expand_stroke(path, Path(directory))
+            capital = 'uni005A.loop' if character == 'z.loop' else cmap[ord(character.upper())]
+            glyphs[capital] = expand_stroke(path, Path(directory), width=48)
     fb = FontBuilder(800, isTTF=True)
     fb.setupGlyphOrder(list(glyphs))
     fb.setupCharacterMap(cmap)
@@ -75,12 +77,12 @@ def main():
     fb.setupHorizontalMetrics({name: (900, getattr(glyph, 'xMin', 0)) for name, glyph in glyphs.items()})
     fb.setupHorizontalHeader(ascent=700, descent=-100)
     fb.setupNameTable({'familyName': 'Sand-Serif-Marain', 'styleName': 'Regular',
-                       'uniqueFontIdentifier': 'Sand-Serif-Marain-0.4', 'fullName': 'Sand-Serif-Marain Regular',
-                       'psName': STEM, 'version': 'Version 0.400', 'copyright': 'Sand contributors, 2026'})
+                       'uniqueFontIdentifier': 'Sand-Serif-Marain-0.5', 'fullName': 'Sand-Serif-Marain Regular',
+                       'psName': STEM, 'version': 'Version 0.500', 'copyright': 'Sand contributors, 2026'})
     fb.setupOS2(sTypoAscender=700, sTypoDescender=-100, usWinAscent=700, usWinDescent=100)
     fb.setupPost(isFixedPitch=1)
-    addOpenTypeFeaturesFromString(fb.font, f'feature salt {{ sub uni007A from [{alternate}]; }} salt; feature ss01 {{ sub uni007A by {alternate}; }} ss01;')
-    fb.font['head'].fontRevision = 0.4
+    addOpenTypeFeaturesFromString(fb.font, f'feature salt {{ sub uni007A from [{alternate}]; sub uni005A from [uni005A.loop]; }} salt; feature ss01 {{ sub uni007A by {alternate}; sub uni005A by uni005A.loop; }} ss01;')
+    fb.font['head'].fontRevision = 0.5
     for flavor, extension in [(None, '.ttf'), ('woff2', '.woff2')]:
         fb.font.flavor = flavor
         fb.font.save(HERE / (STEM + extension))
