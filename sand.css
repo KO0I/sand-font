@@ -13,3 +13,12 @@
   font-style: normal;
   font-display: swap;
 }
+
+/* Opt in separately so existing bold text keeps its current appearance. */
+@font-face {
+  font-family: "Sand Black";
+  src: url("fonts/Sand-Black.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}

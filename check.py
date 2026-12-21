@@ -30,12 +30,15 @@ def outlines(font):
     return result
 
 variants={}
-for family in ('Sand','Sand-Serif'):
-    otf=root/(family+'-Regular.otf')
-    web=root/(family+'-Regular.woff2')
+for family,filename,weight in [('Sand','Sand-Regular',400),
+                               ('Sand-Serif','Sand-Serif-Regular',400),
+                               ('Sand Black','Sand-Black',900)]:
+    otf=root/(filename+'.otf')
+    web=root/(filename+'.woff2')
     a,b=TTFont(otf),TTFont(web)
     for f in (a,b):
         assert f['head'].unitsPerEm==1000
+        assert f['OS/2'].usWeightClass==weight
         assert f['OS/2'].fsType==0
         assert f['post'].isFixedPitch==1
         assert f['name'].getDebugName(1)==family
@@ -56,7 +59,7 @@ for family in ('Sand','Sand-Serif'):
     print(f'{family}: {len(ap)} mapped characters and equivalent OTF/WOFF2 outlines')
 assert all(variants['Sand'][ord(c)]!=variants['Sand-Serif'][ord(c)] for c in 'bghjklqy2')
 assert all(variants['Sand'][ord(c)]==variants['Sand-Serif'][ord(c)] for c in ascii_letters+digits if c not in 'bghjklqy2')
-print('Both families passed coverage, metrics, legibility and variant checks.')
+print('All faces passed coverage, metrics, legibility and variant checks.')
 
 
 # Rasterize below the baseline to verify each intended loop encloses an
@@ -141,3 +144,25 @@ for family in ('Sand','Sand-Serif'):
         stem=ink.crop((0,80,160,100)).getbbox()
         assert dot and stem and dot[2]-dot[0]>stem[2]-stem[0],(family,char,dot,stem)
 print('Both families use heavier dots on i and j.')
+
+
+# At the header size the Black weight must still leave the bowls open.
+for size in (24,28,32):
+    black=ImageFont.truetype(str(root/'Sand-Black.otf'),size)
+    regular=ImageFont.truetype(str(root/'Sand-Regular.otf'),size)
+    for char in 'CHIPR':
+        assert black.getlength(char)==regular.getlength(char)
+        assert sum(black.getmask(char)) > 2*sum(regular.getmask(char))
+        assert bool(enclosed_holes(glyph_raster(black,char,60,10))) == (char in 'PR')
+print('Sand Black preserves the wordmark spacing and counters.')
+
+# The Black I has short square serifs and a heavy stem.
+face=ImageFont.truetype(str(root/'Sand-Black.otf'),1000)
+mask=Image.new('L',(650,850))
+ImageDraw.Draw(mask).text((0,800),'I',font=face,fill=255,anchor='ls')
+ink=mask.point(lambda p:255 if p>=128 else 0)
+left,top,right,bottom=ink.getbbox()
+assert 280 <= right-left <= 310
+assert 165 <= ink.crop((0,440,650,441)).histogram()[255] <= 175
+for row in (top,bottom-1):
+    assert ink.crop((left,row,right,row+1)).getextrema()==(255,255)

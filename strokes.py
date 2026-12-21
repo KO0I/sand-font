@@ -83,7 +83,28 @@ def semicircle(point, normal, radius):
     angle = atan2(normal[1], normal[0])
     return [(point[0]+radius*cos(angle-pi*i/10),point[1]+radius*sin(angle-pi*i/10)) for i in range(1,10)]
 
-def stroke(pen, points, closed, width):
+def square_cap(point, normal, radius):
+    # Project the sides onto a level baseline (or a vertical end for
+    # shallow strokes). Clip the outer corner at the side bearing.
+    x, y = point
+    nx, ny = normal
+    if abs(ny) > abs(nx):
+        return [(x + dy, y - dx)
+                for dx, dy in square_cap((0, 0), (-ny, nx), radius)]
+    edge = radius if nx > 0 else -radius
+    result = []
+    for side in (1, -1):
+        dx = (radius*side + edge*ny) / nx
+        if abs(dx) > radius:
+            limit = edge*side
+            dy = (radius*side - limit*nx) / ny
+            corner = [(x + limit, y + dy), (x + limit, y - edge)]
+            result.extend(corner[::side])
+        else:
+            result.append((x + dx, y - edge))
+    return result
+
+def stroke(pen, points, closed, width, cap=semicircle):
     vertices = []
     for p in points:
         if not vertices or distance(vertices[-1], p) > .01:
@@ -107,7 +128,7 @@ def stroke(pen, points, closed, width):
             vertices = vertices[pivot:]+vertices[:pivot+1]
             corners = [i-pivot for i in corners[1:]]
         for start,end in zip([0]+corners,corners+[len(vertices)-1]):
-            stroke(pen,vertices[start:end+1],False,width)
+            stroke(pen,vertices[start:end+1],False,width,cap)
         return
     following = vertices[1:] + ([vertices[0]] if closed else [])
     normals = [unit(a[1]-b[1],b[0]-a[0]) for a,b in zip(vertices,following)]
@@ -119,11 +140,11 @@ def stroke(pen, points, closed, width):
         contour(pen,outer,True)
         contour(pen,inner,False)
     else:
-        end = semicircle(vertices[-1],normals[-1],radius)
-        start = semicircle(vertices[0],(-normals[0][0],-normals[0][1]),radius)
+        end = cap(vertices[-1],normals[-1],radius)
+        start = cap(vertices[0],(-normals[0][0],-normals[0][1]),radius)
         contour(pen,left+end+list(reversed(right))+start)
 
-def char_string(paths, advance=650):
+def char_string(paths, advance=650, *, square=False):
     pen = T2CharStringPen(advance, None)
     for data, dx, dy, scale, width in paths:
         for points, closed in read_paths(data):
@@ -133,5 +154,6 @@ def char_string(paths, advance=650):
             dot = (not closed and len(points) == 2
                    and points[0][0] == points[1][0]
                    and distance(*points) <= 20)
-            stroke(pen,transformed,closed,width*scale*(1.3 if dot else 1))
+            stroke(pen,transformed,closed,width*scale*(1.3 if dot else 1),
+                   square_cap if square and not dot else semicircle)
     return pen.getCharString()
