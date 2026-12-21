@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build Sand-Marain and Sand-Serif-Marain from geometric centerlines."""
 from pathlib import Path
-from string import ascii_lowercase
+from string import ascii_lowercase, digits
 from tempfile import TemporaryDirectory
 import argparse
 import json
@@ -59,14 +59,26 @@ def expand_stroke(centerline, temporary, width=STROKE_WIDTH):
     return pen.glyph()
 
 
+def circle(cx, cy, radius):
+    return (f'M {cx + radius} {cy} A {radius} {radius} 0 0 1 {cx - radius} {cy} '
+            f'A {radius} {radius} 0 0 1 {cx + radius} {cy} Z')
+
+
+def numeral_stroke(digit):
+    if digit == '0':
+        return circle(50, 50, 40)
+    return ' '.join(circle(20 + 30 * (index % 3), 20 + 30 * (index // 3), 10)
+                    for index in range(int(digit)))
+
+
 def build(plain):
     family = 'Sand-Marain' if plain else 'Sand-Serif-Marain'
-    version = 0.2 if plain else 0.5
+    version = 0.3 if plain else 0.6
     stem = family + '-Regular'
     strokes = json.loads((HERE / 'plain-strokes.json').read_text()) if plain else STROKES
     expected = set(ascii_lowercase) if plain else set(ascii_lowercase) | {'z.loop'}
     assert set(strokes) == expected
-    cmap = {ord(c): f'uni{ord(c):04X}' for c in ascii_lowercase + ascii_lowercase.upper()}
+    cmap = {ord(c): f'uni{ord(c):04X}' for c in ascii_lowercase + ascii_lowercase.upper() + digits}
     alternate = cmap[ord('z')] + '.loop'
     glyphs = {'.notdef': TTGlyphPen(None).glyph(), 'space': TTGlyphPen(None).glyph()}
     cmap[32] = 'space'
@@ -76,6 +88,8 @@ def build(plain):
             glyphs[name] = expand_stroke(path, Path(directory))
             capital = 'uni005A.loop' if character == 'z.loop' else cmap[ord(character.upper())]
             glyphs[capital] = expand_stroke(path, Path(directory), width=48)
+        for digit in digits:
+            glyphs[cmap[ord(digit)]] = expand_stroke(numeral_stroke(digit), Path(directory))
     fb = FontBuilder(800, isTTF=True)
     fb.setupGlyphOrder(list(glyphs))
     fb.setupCharacterMap(cmap)

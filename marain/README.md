@@ -1,22 +1,22 @@
 # Marain fonts
 
-Both families use original handwritten Marain designs with rounded curves. Capitals use the same shapes as lowercase with a 60% heavier stroke weight. The fonts cover A–Z, a–z and space.
+Both families use original handwritten Marain designs with rounded curves. Capitals use the same shapes as lowercase with a 60% heavier stroke weight. The fonts cover A–Z, a–z, 0–9 and space. Zero is a full-sized ring. Numerals 1–9 use that many smaller hollow circles, filled from the top left in a 3×3 grid, row by row.
 
-## Sand-Marain v0.2
+## Sand-Marain v0.3
 
 The plain family uses open letterforms with circular arcs, regular corner radii and tangent transitions. The broad sweeps in a and i use elliptical arcs. Capitals share the same centerline geometry as lowercase.
 
 [Desktop font](Sand-Marain-Regular.ttf) · [Webfont](Sand-Marain-Regular.woff2)
 
-![Sand-Marain alphabet](sand-marain-alphabet.png)
+![Sand-Marain alphabet and numerals](sand-marain-alphabet.png)
 
-## Sand-Serif-Marain v0.5
+## Sand-Serif-Marain v0.6
 
 The serif family retains the handwritten loops and offers a looped z alternate in both cases through OpenType ss01 and salt.
 
 [Desktop font](Sand-Serif-Marain-Regular.ttf) · [Webfont](Sand-Serif-Marain-Regular.woff2)
 
-![Sand-Serif-Marain alphabet](alphabet.png)
+![Sand-Serif-Marain alphabet and numerals](alphabet.png)
 
 ## Build
 
@@ -26,7 +26,8 @@ Build the two families from `strokes.json` and `plain-strokes.json` with Python,
 python3 marain/build.py
 python3 marain/build.py --plain
 python3 marain/check-plain.py
-python3 marain/plain-specimen.py
+python3 marain/plain-specimen.py --numerals-output marain/numerals.png
+python3 marain/plain-specimen.py --font marain/Sand-Serif-Marain-Regular.ttf --output marain/alphabet.png
 ```
 
 Released under the repository license and font embedding permission.

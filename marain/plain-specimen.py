@@ -1,24 +1,28 @@
 #!/usr/bin/env python3
-"""Render the Sand-Marain alphabet in both cases."""
+"""Render a Marain font's alphabet and numerals."""
 import argparse
 from pathlib import Path
-from string import ascii_lowercase
+from string import ascii_lowercase, digits
 
+from fontTools.ttLib import TTFont
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
 LABEL_FONT = Path.home() / '.local/share/fonts/Sand30ppm-Regular.otf'
 
 
-def render(font_path, output):
+def render(font_path, output, numerals_output=None):
     label = ImageFont.truetype(str(LABEL_FONT), 30)
     title = ImageFont.truetype(str(LABEL_FONT), 52)
     assert label.getname()[0] == title.getname()[0] == 'Sand'
     face = ImageFont.truetype(str(font_path), 94)
+    numeral_face = ImageFont.truetype(str(font_path), 144)
+    with TTFont(font_path) as font:
+        version = font['head'].fontRevision
     ink, muted = '#152529', '#50626a'
-    image = Image.new('RGB', (1940, 1000), '#f4f1e9')
+    image = Image.new('RGB', (1940, 1260), '#f4f1e9')
     draw = ImageDraw.Draw(image)
-    draw.text((42, 28), 'SAND-MARAIN v0.2', font=title, fill=ink)
+    draw.text((42, 28), f'{face.getname()[0].upper()} v{version:.1f}', font=title, fill=ink)
     draw.text((42, 92), 'Lowercase above / capitals below', font=label, fill=muted)
     for index, character in enumerate(ascii_lowercase):
         row, col = divmod(index, 13)
@@ -29,12 +33,21 @@ def render(font_path, output):
                       font=label, anchor='mt', fill=muted)
             draw.text((x + 73, y + offset + 146), letter,
                       font=face, anchor='ms', fill=ink)
+    draw.text((42, 970), 'Numerals', font=label, fill=muted)
+    for index, digit in enumerate(digits):
+        x, y = 40 + index * 187, 1016
+        draw.rounded_rectangle((x, y, x + 177, y + 204), radius=7, fill='#fffefa')
+        draw.text((x + 88, y + 12), digit, font=label, anchor='mt', fill=muted)
+        draw.text((x + 98, y + 179), digit, font=numeral_face, anchor='ms', fill=ink)
     image.save(output)
+    if numerals_output is not None:
+        image.crop((0, 960, 1940, 1260)).save(numerals_output)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--font', type=Path, default=HERE / 'Sand-Marain-Regular.ttf')
     parser.add_argument('--output', type=Path, default=HERE / 'sand-marain-alphabet.png')
+    parser.add_argument('--numerals-output', type=Path)
     args = parser.parse_args()
-    render(args.font, args.output)
+    render(args.font, args.output, args.numerals_output)
