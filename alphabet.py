@@ -63,3 +63,16 @@ for top,name,path in [(150,'SAND',plain),(553,'SAND-SERIF',serif)]:
     text(55,top+245,'black  hill  joy  gray  quick',path,49)
     text(55,top+322,'black  hill  joy  gray  quick',path,25,'#c5dfe3')
 image.save(root/'loops.png',optimize=True)
+
+# Compare the handwritten numeral with its regular companion.
+image=Image.new('RGB',(1460,900),'#101b24')
+d=ImageDraw.Draw(image)
+text(55,37,'SAND  /  NUMERALS',plain,43)
+text(55,99,'Looped two in Sand-Serif',plain,26,'#9ebdc3')
+for top,name,path in [(150,'SAND',plain),(530,'SAND-SERIF',serif)]:
+    d.rounded_rectangle((32,top,1428,top+338),radius=15,fill='#182932')
+    text(55,top+22,name,plain,30,'#81d8c6')
+    text(70,top+75,'2   2026',path,136)
+    text(55,top+237,'0123456789   12/20/2026',path,48)
+    text(55,top+295,'2.02   12.2   ²  ½',path,26,'#c5dfe3')
+image.save(root/'numerals.png',optimize=True)

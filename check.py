@@ -54,8 +54,8 @@ for family in ('Sand','Sand-Serif'):
         assert len({bytes(face.getmask(c)) for c in '0O1Ilit|'})==8,(family,size)
         assert all(face.getlength(c)==face.getlength('A') for c in ascii_letters+digits)
     print(f'{family}: {len(ap)} mapped characters and equivalent OTF/WOFF2 outlines')
-assert all(variants['Sand'][ord(c)]!=variants['Sand-Serif'][ord(c)] for c in 'bghjklqy')
-assert all(variants['Sand'][ord(c)]==variants['Sand-Serif'][ord(c)] for c in ascii_letters+digits if c not in 'bghjklqy')
+assert all(variants['Sand'][ord(c)]!=variants['Sand-Serif'][ord(c)] for c in 'bghjklqy2')
+assert all(variants['Sand'][ord(c)]==variants['Sand-Serif'][ord(c)] for c in ascii_letters+digits if c not in 'bghjklqy2')
 print('Both families passed coverage, metrics, legibility and variant checks.')
 
 
@@ -117,3 +117,15 @@ for size in (40, 60):
         px,py=10+round(x*size/1000),60-round(y*size/1000)
         assert mask.crop((px-1,py-1,px+2,py+2)).getbbox(),(size,char,'missing return tip')
 print('All four descenders continue through their crossings.')
+
+
+# The handwritten two has one enclosed lower loop and a rightward foot.
+for size in (40, 60):
+    face=ImageFont.truetype(str(root/'Sand-Serif-Regular.otf'),size)
+    plain=ImageFont.truetype(str(root/'Sand-Regular.otf'),size)
+    mask=glyph_raster(face,'2',60,10)
+    holes=enclosed_holes(mask)
+    assert holes and all(y>60-round(.27*size) for _,y in holes), (size,'missing lower loop')
+    assert not enclosed_holes(glyph_raster(plain,'2',60,10))
+    assert all(bytes(face.getmask('2'))!=bytes(face.getmask(c)) for c in '0123456789' if c!='2')
+print('Sand-Serif two retains a readable lower counter.')
