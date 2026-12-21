@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Build the refined handwritten Marain lowercase from geometric centerlines."""
+"""Build Sand-Marain and Sand-Serif-Marain from geometric centerlines."""
 from pathlib import Path
 from string import ascii_lowercase
 from tempfile import TemporaryDirectory
+import argparse
 import json
 import subprocess
 import xml.etree.ElementTree as ET
@@ -18,7 +19,6 @@ from fontTools.fontBuilder import FontBuilder
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 
 HERE = Path(__file__).resolve().parent
-STEM = 'Sand-Serif-Marain-Regular'
 STROKES = json.loads((HERE / 'strokes.json').read_text())
 SVG = 'http://www.w3.org/2000/svg'
 SCALE = 7.75
@@ -59,13 +59,20 @@ def expand_stroke(centerline, temporary, width=STROKE_WIDTH):
     return pen.glyph()
 
 
-def main():
+def build(plain):
+    family = 'Sand-Marain' if plain else 'Sand-Serif-Marain'
+    version = 0.1 if plain else 0.5
+    stem = family + '-Regular'
+    strokes = STROKES.copy()
+    if plain:
+        del strokes['z.loop']
+        strokes.update(json.loads((HERE / 'plain-strokes.json').read_text()))
     cmap = {ord(c): f'uni{ord(c):04X}' for c in ascii_lowercase + ascii_lowercase.upper()}
     alternate = cmap[ord('z')] + '.loop'
     glyphs = {'.notdef': TTGlyphPen(None).glyph(), 'space': TTGlyphPen(None).glyph()}
     cmap[32] = 'space'
     with TemporaryDirectory(prefix='marain-outlines-') as directory:
-        for character, path in STROKES.items():
+        for character, path in strokes.items():
             name = alternate if character == 'z.loop' else cmap[ord(character)]
             glyphs[name] = expand_stroke(path, Path(directory))
             capital = 'uni005A.loop' if character == 'z.loop' else cmap[ord(character.upper())]
@@ -76,17 +83,20 @@ def main():
     fb.setupGlyf(glyphs)
     fb.setupHorizontalMetrics({name: (900, getattr(glyph, 'xMin', 0)) for name, glyph in glyphs.items()})
     fb.setupHorizontalHeader(ascent=700, descent=-100)
-    fb.setupNameTable({'familyName': 'Sand-Serif-Marain', 'styleName': 'Regular',
-                       'uniqueFontIdentifier': 'Sand-Serif-Marain-0.5', 'fullName': 'Sand-Serif-Marain Regular',
-                       'psName': STEM, 'version': 'Version 0.500', 'copyright': 'Sand contributors, 2026'})
+    fb.setupNameTable({'familyName': family, 'styleName': 'Regular',
+                       'uniqueFontIdentifier': f'{family}-{version}', 'fullName': family + ' Regular',
+                       'psName': stem, 'version': f'Version {version:.3f}', 'copyright': 'Sand contributors, 2026'})
     fb.setupOS2(sTypoAscender=700, sTypoDescender=-100, usWinAscent=700, usWinDescent=100)
     fb.setupPost(isFixedPitch=1)
-    addOpenTypeFeaturesFromString(fb.font, f'feature salt {{ sub uni007A from [{alternate}]; sub uni005A from [uni005A.loop]; }} salt; feature ss01 {{ sub uni007A by {alternate}; sub uni005A by uni005A.loop; }} ss01;')
-    fb.font['head'].fontRevision = 0.5
+    if not plain:
+        addOpenTypeFeaturesFromString(fb.font, f'feature salt {{ sub uni007A from [{alternate}]; sub uni005A from [uni005A.loop]; }} salt; feature ss01 {{ sub uni007A by {alternate}; sub uni005A by uni005A.loop; }} ss01;')
+    fb.font['head'].fontRevision = version
     for flavor, extension in [(None, '.ttf'), ('woff2', '.woff2')]:
         fb.font.flavor = flavor
-        fb.font.save(HERE / (STEM + extension))
+        fb.font.save(HERE / (stem + extension))
 
 
 if __name__ == '__main__':
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--plain', action='store_true', help='Build Sand-Marain without loops')
+    build(parser.parse_args().plain)
