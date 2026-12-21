@@ -5,7 +5,7 @@ from pathlib import Path
 import argparse
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.boundsPen import BoundsPen
-from letters import BLACK, BLACK_I_BAR, UPPER, LOWER, DIGITS, SERIF
+from letters import BLACK, BLACK_DIGITS, BLACK_I_BAR, UPPER, LOWER, DIGITS, SERIF
 from symbols import SYMBOLS
 from repertoire import MARKS, repertoire
 from strokes import char_string
@@ -31,7 +31,9 @@ def black_paths(char, paths):
         if path == BLACK['I']:
             result.append((BLACK_I_BAR, 39 + .88*x, 43 + .88*y, .88*scale, 0))
         thickness = min(width, weight*3) if weight < 38 else width
-        if path in MARKS.values():
+        if path in BLACK_DIGITS.values():
+            thickness = 0
+        elif path in MARKS.values():
             # Leave air above the heavier capitals and between paired dots.
             thickness = 88
             if y > 0:
