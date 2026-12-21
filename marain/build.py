@@ -22,7 +22,7 @@ HERE = Path(__file__).resolve().parent
 STROKES = json.loads((HERE / 'strokes.json').read_text())
 SVG = 'http://www.w3.org/2000/svg'
 STROKE_WIDTH = 30  # Sand-Serif uses 38 units on a 1000-unit em.
-HANDWRITING_DIGITS = digits[3:]
+GRID_DIGITS = digits[3:9]
 TALLY_KEYS = '!@#$%^&*('  # US Shift+1 through Shift+9
 
 
@@ -70,17 +70,25 @@ def circle(cx, cy, radius):
     return ellipse(cx, cy, radius, radius)
 
 
-def numeral_stroke(digit):
+def grid_stroke(digit):
     if digit == '0':
         return circle(50, 50, 40)
     return ' '.join(circle(20 + 30 * (index % 3), 20 + 30 * (index // 3), 10)
                     for index in range(int(digit)))
 
 
-def handwriting_numeral_stroke(digit):
-    rows, remainder = divmod(int(digit), 3)
-    strokes = [ellipse(50, 20 + 30 * row, 40, 10) for row in range(rows)]
-    strokes.extend(circle(20 + 30 * col, 20 + 30 * rows, 10) for col in range(remainder))
+def numeral_stroke(digit):
+    """Build a nonary units cell. The 9 key repeats zero at the carry."""
+    if digit in '09':
+        return circle(50, 50, 40)
+    if digit in '12':
+        return grid_stroke(digit)
+    strokes = [ellipse(50, 20, 40, 10)]
+    if digit in '678':
+        strokes.append(ellipse(50, 80, 40, 10))
+    units = {'4': [(20, 50)], '5': [(50, 50), (20, 80)],
+             '7': [(20, 50)], '8': [(20, 50), (50, 50)]}
+    strokes.extend(circle(x, y, 10) for x, y in units.get(digit, []))
     return ' '.join(strokes)
 
 
@@ -100,7 +108,7 @@ def continuous_tallies():
 
 def build(plain):
     family = 'Sand-Marain' if plain else 'Sand-Serif-Marain'
-    version = 0.5 if plain else 0.8
+    version = 0.6 if plain else 0.9
     stem = family + '-Regular'
     strokes = json.loads((HERE / 'plain-strokes.json').read_text()) if plain else STROKES
     expected = set(ascii_lowercase) if plain else set(ascii_lowercase) | {'z.loop'}
@@ -119,8 +127,8 @@ def build(plain):
         for digit in digits:
             name = cmap[ord(digit)]
             glyphs[name] = expand_stroke(numeral_stroke(digit), Path(directory))
-            if digit in HANDWRITING_DIGITS:
-                glyphs[name + '.handwriting'] = expand_stroke(handwriting_numeral_stroke(digit), Path(directory))
+            if digit in GRID_DIGITS:
+                glyphs[name + '.grid'] = expand_stroke(grid_stroke(digit), Path(directory))
         for key, path in zip(TALLY_KEYS, continuous_tallies(), strict=True):
             glyphs[cmap[ord(key)]] = expand_stroke(path, Path(directory), grid=(56, 70, 128))
     fb = FontBuilder(800, isTTF=True)
@@ -138,9 +146,9 @@ def build(plain):
     if not plain:
         features.append(f'feature salt {{ sub uni007A from [{alternate}]; sub uni005A from [uni005A.loop]; }} salt;')
         features.append(f'feature ss01 {{ sub uni007A by {alternate}; sub uni005A by uni005A.loop; }} ss01;')
-    substitutions = '\n'.join(f'sub {cmap[ord(digit)]} by {cmap[ord(digit)]}.handwriting;'
-                              for digit in HANDWRITING_DIGITS)
-    features.append(f'feature ss02 {{ featureNames {{ name "Handwritten numerals"; }};\n{substitutions}\n}} ss02;')
+    substitutions = '\n'.join(f'sub {cmap[ord(digit)]} by {cmap[ord(digit)]}.grid;'
+                              for digit in GRID_DIGITS)
+    features.append(f'feature ss02 {{ featureNames {{ name "Circle grid"; }};\n{substitutions}\n}} ss02;')
     addOpenTypeFeaturesFromString(fb.font, '\n'.join(features))
     fb.font['head'].fontRevision = version
     for flavor, extension in [(None, '.ttf'), ('woff2', '.woff2')]:

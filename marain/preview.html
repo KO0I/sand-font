@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marain webfont specimens</title>
+<style>
+@font-face {font-family: Sand; src: url("../fonts/Sand-Regular.otf")}
+@font-face {font-family: Plain; src: url("Sand-Marain-Regular.woff2")}
+@font-face {font-family: SerifMarain; src: url("Sand-Serif-Marain-Regular.woff2")}
+@font-face {font-family: Game; src: url("RFL-Marain-Regular.woff")}
+body {margin:0; background:var(--background); color:var(--glyph); font:18px Sand}
+article {box-sizing:border-box; width:960px; padding:28px 32px 32px}
+header,footer {display:flex; justify-content:space-between; align-items:center}
+header {font-size:30px; color:var(--accent); margin-bottom:22px}
+small {font:18px Sand; color:var(--label)}
+section {display:grid; grid-template-columns:repeat(9,1fr); gap:5px}
+div {background:var(--card); border-radius:5px; display:grid; justify-items:center; padding:7px 0 12px; gap:5px}
+span {font:52px/1.1 var(--face); padding-left:.12em}
+footer {margin-top:18px; border-top:1px solid var(--rule); padding-top:15px}
+footer span {font-size:36px; padding:0}
+</style>
+<main></main>
+<script type="module">
+const colors = await (await fetch('../specimen-colors.json')).json();
+for (const [key,value] of Object.entries(colors)) document.documentElement.style.setProperty('--'+key,value);
+for (const [id,face,title,description] of [
+  ['plain','Plain','Sand-Marain','Open strokes'],
+  ['serif','SerifMarain','Sand-Serif-Marain','Handwritten loops'],
+  ['game','Game','RFL Marain','Gameplay weight']
+]) {
+  const article = document.createElement('article');
+  article.id = id;
+  article.style.setProperty('--face',face);
+  const cells = [...'abcdefghijklmnopqrstuvwxyz'].map(key => [key,key]);
+  cells.push(id === 'serif' ? ['z alt','z'] : ['A','A']);
+  article.innerHTML = `<header>${title}<small>${description}</small></header>
+    <section>${cells.map(([label,key])=>`<div><small>${label}</small><span>${key}</span></div>`).join('')}</section>
+    <footer><small>123456780</small><span>123456780</span></footer>`;
+  if (id === 'serif') article.querySelector('section div:last-child span').style.fontFeatureSettings = '"ss01"';
+  document.querySelector('main').append(article);
+}
+</script>
+</html>
