@@ -45,3 +45,21 @@ for top,name,path in [(151,'SAND',plain),(505,'SAND-SERIF',serif)]:
     text(55,top+222,'joy  gray  quick  zigzag',path,47)
     text(55,top+282,'joy  gray  quick  zigzag',path,26,'#c5dfe3')
 image.save(root/'descenders.png',optimize=True)
+
+
+# Compare all four ascenders and four descenders in the same cell spacing.
+image=Image.new('RGB',(1620,940),'#101b24')
+d=ImageDraw.Draw(image)
+text(55,37,'SAND  /  LOOPED LETTERS',plain,43)
+text(55,99,'Entry and return strokes through each loop',plain,26,'#9ebdc3')
+for top,name,path in [(150,'SAND',plain),(553,'SAND-SERIF',serif)]:
+    d.rounded_rectangle((32,top,1588,top+365),radius=15,fill='#182932')
+    text(55,top+22,name,plain,30,'#81d8c6')
+    baseline=top+191
+    d.line((55,baseline,1560,baseline),fill='#35505b',width=1)
+    face=ImageFont.truetype(str(path),140)
+    for x,char in zip((145,335,525,715,905,1095,1285,1475),'bhklgjyq'):
+        d.text((x,baseline),char,font=face,fill='#edf5f6',anchor='ms')
+    text(55,top+245,'black  hill  joy  gray  quick',path,49)
+    text(55,top+322,'black  hill  joy  gray  quick',path,25,'#c5dfe3')
+image.save(root/'loops.png',optimize=True)

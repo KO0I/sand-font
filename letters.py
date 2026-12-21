@@ -71,29 +71,37 @@ DIGITS = {
     '9': 'M 147 98 Q 211 12 311 12 C 498 12 540 199 540 397 C 540 619 465 706 321 706 C 39 706 40 308 320 308 Q 472 308 539 440',
 }
 
-# The loop travels up and back into the ascender before the stem descends.
+# The entry sweep crosses the stem, then turns up and back into the ascender.
 def loop(stem):
-    return f'M {stem} 502 C {stem+55} 555 {stem+140} 653 {stem+125} 711 C {stem+110} 778 {stem+36} 752 {stem+13} 695 Q {stem} 663 {stem} 613'
+    return f'M {stem-68} 450 Q {stem-26} 474 {stem} 502 C {stem+55} 555 {stem+140} 653 {stem+125} 711 C {stem+110} 778 {stem+36} 752 {stem+13} 695 Q {stem} 663 {stem} 613'
 
 # A returning descender turns towards the preceding letter. Mirroring it
 # gives q its distinctive outward loop.
-def descender(stem, direction=-1):
+def descender(stem, direction=-1, crossing=32):
     def x(offset):
         return stem+direction*offset
+
+    # Keep the rounding at the bottom while lowering q's crossing so the
+    # returning stroke clears the letter's bowl.
+    def y(value):
+        return round(-213+(value+213)*(crossing+213)/245)
+
     return (
-        f'M {stem} 22 L {stem} -74 '
-        f'C {stem} -168 {x(57)} -220 {x(105)} -213 '
-        f'C {x(176)} -202 {x(162)} -114 {x(110)} -68 '
-        f'Q {x(65)} -26 {stem} 32'
+        f'M {stem} 22 L {stem} {y(-74)} '
+        f'C {stem} {y(-168)} {x(57)} {y(-220)} {x(105)} -213 '
+        f'C {x(176)} {y(-202)} {x(162)} {y(-114)} {x(110)} {y(-68)} '
+        f'Q {x(65)} {y(-26)} {stem} {crossing} '
+        f'Q {x(-30)} {y(60)} {x(-67)} {y(75)}'
     )
 
 
 SERIF = {
+    'b': LOWER['b'].replace('M 125 728 L 125 22', 'M 125 613 L 125 22') + ' ' + loop(125),
     'h': LOWER['h'].replace('M 125 728 L 125 22', 'M 125 613 L 125 22') + ' ' + loop(125),
     'k': LOWER['k'].replace('M 125 728 L 125 22', 'M 125 613 L 125 22') + ' ' + loop(125),
     'l': LOWER['l'].replace('M 303 728 L 303 95', 'M 303 613 L 303 95') + ' ' + loop(303),
     'g': LOWER['g'].replace('M 522 515 L 522 -39 C 522 -157 456 -215 331 -215 Q 215 -215 151 -151', 'M 522 515 L 522 22') + ' ' + descender(522),
     'j': 'M 394 515 L 394 22 M 394 681 L 394 700 ' + descender(394),
-    'q': 'M 474 515 L 474 22 M 474 342 C 448 461 375 533 258 528 C 124 522 62 410 62 269 C 62 124 124 17 261 17 C 377 17 449 86 474 190 ' + descender(474, 1),
-    'y': 'M 113 515 L 319 32 M 533 515 L 278 -125 C 250 -194 198 -224 151 -209 C 87 -188 108 -108 165 -64 Q 220 -23 329 3',
+    'q': 'M 474 515 L 474 22 M 474 342 C 448 461 375 533 258 528 C 124 522 62 410 62 269 C 62 124 124 17 261 17 C 377 17 449 86 474 190 ' + descender(474, 1, crossing=-40),
+    'y': 'M 113 515 L 319 32 M 533 515 L 278 -125 C 250 -194 198 -224 151 -209 C 87 -188 108 -108 165 -64 Q 220 -23 329 3 Q 365 12 400 38',
 }
