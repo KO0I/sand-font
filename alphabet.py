@@ -76,3 +76,13 @@ for top,name,path in [(150,'SAND',plain),(530,'SAND-SERIF',serif)]:
     text(55,top+237,'0123456789   12/20/2026',path,48)
     text(55,top+295,'2.02   12.2   ²  ½',path,26,'#c5dfe3')
 image.save(root/'numerals.png',optimize=True)
+
+# Compare the capital I, numeral 1 and lowercase l at the same size.
+image=Image.new('RGB',(1170,378),'#101b24')
+d=ImageDraw.Draw(image)
+for x,label,path in [(24,'Sand Regular',plain),(414,'Sand-Serif',serif),(804,'Sand Black',fonts/'Sand-Black.otf')]:
+    text(x,20,label,plain,26,'#81d8c6')
+    for baseline,size,sample in [(202,157,'I1l'),(286,57,'CHIPCHIRP'),(350,35,'Illinois  I/O')]:
+        face=ImageFont.truetype(str(path),size)
+        d.text((x,baseline),sample,font=face,fill='#edf5f6',anchor='ls')
+image.save(root/'styles.png',optimize=True)
