@@ -75,8 +75,25 @@ DIGITS = {
 def loop(stem):
     return f'M {stem} 502 C {stem+55} 555 {stem+140} 653 {stem+125} 711 C {stem+110} 778 {stem+36} 752 {stem+13} 695 Q {stem} 663 {stem} 613'
 
+# A returning descender turns towards the preceding letter. Mirroring it
+# gives q its distinctive outward loop.
+def descender(stem, direction=-1):
+    def x(offset):
+        return stem+direction*offset
+    return (
+        f'M {stem} 22 L {stem} -74 '
+        f'C {stem} -168 {x(57)} -220 {x(105)} -213 '
+        f'C {x(176)} -202 {x(162)} -114 {x(110)} -68 '
+        f'Q {x(65)} -26 {stem} 32'
+    )
+
+
 SERIF = {
     'h': LOWER['h'].replace('M 125 728 L 125 22', 'M 125 613 L 125 22') + ' ' + loop(125),
     'k': LOWER['k'].replace('M 125 728 L 125 22', 'M 125 613 L 125 22') + ' ' + loop(125),
     'l': LOWER['l'].replace('M 303 728 L 303 95', 'M 303 613 L 303 95') + ' ' + loop(303),
+    'g': LOWER['g'].replace('M 522 515 L 522 -39 C 522 -157 456 -215 331 -215 Q 215 -215 151 -151', 'M 522 515 L 522 22') + ' ' + descender(522),
+    'j': 'M 394 515 L 394 22 M 394 681 L 394 700 ' + descender(394),
+    'q': 'M 474 515 L 474 22 M 474 342 C 448 461 375 533 258 528 C 124 522 62 410 62 269 C 62 124 124 17 261 17 C 377 17 449 86 474 190 ' + descender(474, 1),
+    'y': 'M 113 515 L 319 32 M 533 515 L 278 -125 C 250 -194 198 -224 151 -209 C 87 -188 108 -108 165 -64 Q 220 -23 329 3',
 }

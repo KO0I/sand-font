@@ -4,10 +4,12 @@ Sand is an original, thin, rounded monospace font for programming, technical fig
 
 ![Alphabet and numerals](alphabet.png)
 
+![Descender comparison](descenders.png)
+
 ## Styles
 
 - **Sand Regular** has a straight lowercase l with a turned foot, matching i and t.
-- **Sand-Serif Regular** adds handwritten loops to h, k and l.
+- **Sand-Serif Regular** adds handwritten loops to the ascenders of h, k and l and the descenders of g, j, y and q. The q loop turns right.
 
 Both have a slashed zero, a capital I with horizontal bars, and a numeral 1 with an angled top and foot. They use 650-unit monospaced advances on a 1000-unit em. The repertoire covers printable ASCII, Latin-1 and Latin Extended-A, Greek, basic Cyrillic, and a selection of programming and scientific symbols.
 

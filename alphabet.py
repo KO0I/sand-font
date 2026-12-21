@@ -28,3 +28,20 @@ for y,name,path in [(178,'SAND',plain),(710,'SAND-SERIF',serif)]:
     text(62,y+426,'Grüße · café · Привет · Δx = 1.25 μm → ∞',path,31)
 text(48,1250,'Independent glyph source  /  GPLv3',plain,25,'#9ebdc3')
 image.save(root/'alphabet.png',optimize=True)
+
+# Compare the descenders at headline and reading sizes on common baselines.
+image=Image.new('RGB',(1460,860),'#101b24')
+d=ImageDraw.Draw(image)
+text(55,37,'SAND  /  DESCENDERS',plain,43)
+text(55,96,'Looped g j y and reversed q in Sand-Serif',plain,26,'#9ebdc3')
+for top,name,path in [(151,'SAND',plain),(505,'SAND-SERIF',serif)]:
+    d.rounded_rectangle((32,top,1428,top+320),radius=15,fill='#182932')
+    text(55,top+22,name,plain,30,'#81d8c6')
+    baseline=top+170
+    d.line((55,baseline,1395,baseline),fill='#35505b',width=1)
+    face=ImageFont.truetype(str(path),110)
+    for index,char in enumerate('gjyqp'):
+        d.text((210+index*242,baseline),char,font=face,fill='#edf5f6',anchor='ms')
+    text(55,top+222,'joy  gray  quick  zigzag',path,47)
+    text(55,top+282,'joy  gray  quick  zigzag',path,26,'#c5dfe3')
+image.save(root/'descenders.png',optimize=True)

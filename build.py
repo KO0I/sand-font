@@ -17,6 +17,7 @@ LICENSE = 'GPL-3.0-only with Sand font embedding permission; see project LICENSE
 
 def generate(serif, target):
     family = 'Sand-Serif' if serif else 'Sand'
+    version = '1.1' if serif else '1.0'
     drawings = {**UPPER, **LOWER, **DIGITS, **SYMBOLS}
     if serif:
         drawings.update(SERIF)
@@ -31,7 +32,7 @@ def generate(serif, target):
     fb.setupCharacterMap(mapping)
     fb.setupCFF(family+'-Regular', {
         'FullName':family+' Regular', 'FamilyName':family, 'Weight':'Regular',
-        'version':'1.0', 'Notice':LICENSE, 'isFixedPitch':True,
+        'version':version, 'Notice':LICENSE, 'isFixedPitch':True,
     },strings,{})
     metrics = {}
     for name, string in strings.items():
@@ -41,8 +42,8 @@ def generate(serif, target):
     fb.setupHorizontalMetrics(metrics)
     fb.setupHorizontalHeader(ascent=1060,descent=-260,lineGap=30)
     fb.setupNameTable({
-        'familyName':family,'styleName':'Regular','uniqueFontIdentifier':'KO0I '+family+' 1.0',
-        'fullName':family+' Regular','psName':family+'-Regular','version':'Version 1.000',
+        'familyName':family,'styleName':'Regular','uniqueFontIdentifier':'KO0I '+family+' '+version,
+        'fullName':family+' Regular','psName':family+'-Regular','version':f'Version {float(version):.3f}',
         'copyright':'Sand contributors, 2026',
         'designer':'Sand contributors',
         'licenseDescription':LICENSE,'licenseInfoURL':LICENSE_URL,
@@ -51,6 +52,7 @@ def generate(serif, target):
                 usWinAscent=1080,usWinDescent=270,sxHeight=535,sCapHeight=720,
                 usWeightClass=400,fsType=0,fsSelection=0x40)
     fb.setupPost(isFixedPitch=1,underlinePosition=-120,underlineThickness=38)
+    fb.font['head'].fontRevision=float(version)
     fb.font['head'].created=3849033600
     fb.font['head'].modified=3849033600
     fb.font.recalcTimestamp=False
