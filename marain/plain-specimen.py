@@ -16,11 +16,11 @@ def render(font_path, output, numerals_output=None):
     title = ImageFont.truetype(str(LABEL_FONT), 52)
     assert label.getname()[0] == title.getname()[0] == 'Sand'
     face = ImageFont.truetype(str(font_path), 94)
-    numeral_face = ImageFont.truetype(str(font_path), 144)
+    numeral_face = ImageFont.truetype(str(font_path), 144, layout_engine=ImageFont.Layout.RAQM)
     with TTFont(font_path) as font:
         version = font['head'].fontRevision
     ink, muted = '#152529', '#50626a'
-    image = Image.new('RGB', (1940, 1260), '#f4f1e9')
+    image = Image.new('RGB', (1940, 1540), '#f4f1e9')
     draw = ImageDraw.Draw(image)
     draw.text((42, 28), f'{face.getname()[0].upper()} v{version:.1f}', font=title, fill=ink)
     draw.text((42, 92), 'Lowercase above / capitals below', font=label, fill=muted)
@@ -33,15 +33,18 @@ def render(font_path, output, numerals_output=None):
                       font=label, anchor='mt', fill=muted)
             draw.text((x + 73, y + offset + 146), letter,
                       font=face, anchor='ms', fill=ink)
-    draw.text((42, 970), 'Numerals', font=label, fill=muted)
-    for index, digit in enumerate(digits):
-        x, y = 40 + index * 187, 1016
-        draw.rounded_rectangle((x, y, x + 177, y + 204), radius=7, fill='#fffefa')
-        draw.text((x + 88, y + 12), digit, font=label, anchor='mt', fill=muted)
-        draw.text((x + 98, y + 179), digit, font=numeral_face, anchor='ms', fill=ink)
+    for y, heading, features in ((1016, 'Numerals', None),
+                                  (1296, 'Handwritten numerals', ['ss02'])):
+        draw.text((42, y - 46), heading, font=label, fill=muted)
+        for index, digit in enumerate(digits):
+            x = 40 + index * 187
+            draw.rounded_rectangle((x, y, x + 177, y + 204), radius=7, fill='#fffefa')
+            draw.text((x + 88, y + 12), digit, font=label, anchor='mt', fill=muted)
+            draw.text((x + 98, y + 179), digit, font=numeral_face, anchor='ms',
+                      fill=ink, features=features)
     image.save(output)
     if numerals_output is not None:
-        image.crop((0, 960, 1940, 1260)).save(numerals_output)
+        image.crop((0, 960, 1940, 1540)).save(numerals_output)
 
 
 if __name__ == '__main__':

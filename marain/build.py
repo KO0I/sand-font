@@ -23,6 +23,7 @@ STROKES = json.loads((HERE / 'strokes.json').read_text())
 SVG = 'http://www.w3.org/2000/svg'
 SCALE = 7.75
 STROKE_WIDTH = 30  # Sand-Serif uses 38 units on a 1000-unit em.
+HANDWRITING_DIGITS = digits[3:]
 
 
 def expand_stroke(centerline, temporary, width=STROKE_WIDTH):
@@ -59,9 +60,13 @@ def expand_stroke(centerline, temporary, width=STROKE_WIDTH):
     return pen.glyph()
 
 
+def ellipse(cx, cy, rx, ry):
+    return (f'M {cx + rx} {cy} A {rx} {ry} 0 0 1 {cx - rx} {cy} '
+            f'A {rx} {ry} 0 0 1 {cx + rx} {cy} Z')
+
+
 def circle(cx, cy, radius):
-    return (f'M {cx + radius} {cy} A {radius} {radius} 0 0 1 {cx - radius} {cy} '
-            f'A {radius} {radius} 0 0 1 {cx + radius} {cy} Z')
+    return ellipse(cx, cy, radius, radius)
 
 
 def numeral_stroke(digit):
@@ -71,9 +76,16 @@ def numeral_stroke(digit):
                     for index in range(int(digit)))
 
 
+def handwriting_numeral_stroke(digit):
+    rows, remainder = divmod(int(digit), 3)
+    strokes = [ellipse(50, 20 + 30 * row, 40, 10) for row in range(rows)]
+    strokes.extend(circle(20 + 30 * col, 20 + 30 * rows, 10) for col in range(remainder))
+    return ' '.join(strokes)
+
+
 def build(plain):
     family = 'Sand-Marain' if plain else 'Sand-Serif-Marain'
-    version = 0.3 if plain else 0.6
+    version = 0.4 if plain else 0.7
     stem = family + '-Regular'
     strokes = json.loads((HERE / 'plain-strokes.json').read_text()) if plain else STROKES
     expected = set(ascii_lowercase) if plain else set(ascii_lowercase) | {'z.loop'}
@@ -89,7 +101,10 @@ def build(plain):
             capital = 'uni005A.loop' if character == 'z.loop' else cmap[ord(character.upper())]
             glyphs[capital] = expand_stroke(path, Path(directory), width=48)
         for digit in digits:
-            glyphs[cmap[ord(digit)]] = expand_stroke(numeral_stroke(digit), Path(directory))
+            name = cmap[ord(digit)]
+            glyphs[name] = expand_stroke(numeral_stroke(digit), Path(directory))
+            if digit in HANDWRITING_DIGITS:
+                glyphs[name + '.handwriting'] = expand_stroke(handwriting_numeral_stroke(digit), Path(directory))
     fb = FontBuilder(800, isTTF=True)
     fb.setupGlyphOrder(list(glyphs))
     fb.setupCharacterMap(cmap)
@@ -101,8 +116,14 @@ def build(plain):
                        'psName': stem, 'version': f'Version {version:.3f}', 'copyright': 'Sand contributors, 2026'})
     fb.setupOS2(sTypoAscender=700, sTypoDescender=-100, usWinAscent=700, usWinDescent=100)
     fb.setupPost(isFixedPitch=1)
+    features = []
     if not plain:
-        addOpenTypeFeaturesFromString(fb.font, f'feature salt {{ sub uni007A from [{alternate}]; sub uni005A from [uni005A.loop]; }} salt; feature ss01 {{ sub uni007A by {alternate}; sub uni005A by uni005A.loop; }} ss01;')
+        features.append(f'feature salt {{ sub uni007A from [{alternate}]; sub uni005A from [uni005A.loop]; }} salt;')
+        features.append(f'feature ss01 {{ sub uni007A by {alternate}; sub uni005A by uni005A.loop; }} ss01;')
+    substitutions = '\n'.join(f'sub {cmap[ord(digit)]} by {cmap[ord(digit)]}.handwriting;'
+                              for digit in HANDWRITING_DIGITS)
+    features.append(f'feature ss02 {{ featureNames {{ name "Handwritten numerals"; }};\n{substitutions}\n}} ss02;')
+    addOpenTypeFeaturesFromString(fb.font, '\n'.join(features))
     fb.font['head'].fontRevision = version
     for flavor, extension in [(None, '.ttf'), ('woff2', '.woff2')]:
         fb.font.flavor = flavor

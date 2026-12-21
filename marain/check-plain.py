@@ -20,9 +20,10 @@ def outline(glyphs, name):
     return pen.value
 
 
-def raster(face, letter, size):
+def raster(face, letter, size, features=None):
     image = Image.new('L', (2 * size, 2 * size))
-    ImageDraw.Draw(image).text((size // 10, size), letter, font=face, fill=255, anchor='ls')
+    ImageDraw.Draw(image).text((size // 10, size), letter, font=face, fill=255,
+                              anchor='ls', features=features)
     return np.asarray(image)
 
 
@@ -33,6 +34,29 @@ def enclosed_regions(bits):
     return int(np.count_nonzero(areas > 2))
 
 
+def check_handwriting_feature(font):
+    cmap = font.getBestCmap()
+    table = font['GSUB'].table
+    record = next(record for record in table.FeatureList.FeatureRecord if record.FeatureTag == 'ss02')
+    mapping = {}
+    for index in record.Feature.LookupListIndex:
+        for subtable in table.LookupList.Lookup[index].SubTable:
+            mapping.update(subtable.mapping)
+    expected = {cmap[ord(digit)]: cmap[ord(digit)] + '.handwriting' for digit in digits[3:]}
+    assert mapping == expected
+
+
+def check_ring_positions(mask, locations):
+    count = len(locations)
+    labels, components = ndimage.label(mask, structure=np.ones((3, 3)))
+    assert components == enclosed_regions(mask) == count, (components, count)
+    centers = np.asarray(ndimage.center_of_mass(mask, labels, range(1, count + 1)))
+    expected = np.asarray([(1000 - y * 1.25, 100 + x * 1.25) for x, y in locations])
+    distances = np.linalg.norm(expected[:, None, :] - centers[None, :, :], axis=2)
+    assert np.max(np.min(distances, axis=1)) <= 2, centers
+    return labels
+
+
 def check_numerals(desktop):
     cmap = desktop.getBestCmap()
     glyphs = desktop.getGlyphSet()
@@ -40,36 +64,47 @@ def check_numerals(desktop):
     fonts = (TTFont(serif_path), TTFont(serif_path.with_suffix('.woff2')))
     for font in fonts:
         assert font.getBestCmap() == cmap
+        check_handwriting_feature(font)
         for digit in digits:
             name = cmap[ord(digit)]
-            assert outline(font.getGlyphSet(), name) == outline(glyphs, name), digit
-            assert font['hmtx'][name] == desktop['hmtx'][name], digit
+            names = [name, name + '.handwriting'] if digit in digits[3:] else [name]
+            for name in names:
+                assert outline(font.getGlyphSet(), name) == outline(glyphs, name), digit
+                assert font['hmtx'][name] == desktop['hmtx'][name], digit
 
     for path in (TTF, serif_path):
-        face = ImageFont.truetype(str(path), 1000)
+        face = ImageFont.truetype(str(path), 1000, layout_engine=ImageFont.Layout.RAQM)
         for digit in digits:
             count = max(1, int(digit))
             mask = raster(face, digit, 1000) > 127
-            labels, components = ndimage.label(mask, structure=np.ones((3, 3)))
-            assert components == enclosed_regions(mask) == count, (path, digit)
-            centers = np.asarray(ndimage.center_of_mass(mask, labels, range(1, count + 1)))
             locations = [(400, 350)] if digit == '0' else [
                 (167.5 + 232.5 * (index % 3), 582.5 - 232.5 * (index // 3))
                 for index in range(count)
             ]
-            expected = np.asarray([(1000 - y * 1.25, 100 + x * 1.25) for x, y in locations])
-            distances = np.linalg.norm(expected[:, None, :] - centers[None, :, :], axis=2)
-            assert np.max(np.min(distances, axis=1)) <= 2, (path, digit, centers)
+            check_ring_positions(mask, locations)
+            alternate = raster(face, digit, 1000, ['ss02']) > 127
+            if digit in '012':
+                assert np.array_equal(mask, alternate), digit
+                continue
+            rows, remainder = divmod(int(digit), 3)
+            shorthand = [(400, 582.5 - 232.5 * row) for row in range(rows)]
+            shorthand.extend((167.5 + 232.5 * col, 582.5 - 232.5 * rows)
+                             for col in range(remainder))
+            labels = check_ring_positions(alternate, shorthand)
+            wide_rings = sum((x.stop - x.start) > 2.5 * (y.stop - y.start)
+                             for y, x in ndimage.find_objects(labels))
+            assert wide_rings == rows, (path, digit)
 
         for size in (12, 16, 20, 32):
-            face = ImageFont.truetype(str(path), size)
-            masks = {raster(face, digit, size).tobytes() for digit in digits}
-            assert len(masks) == 10, (path, size)
+            face = ImageFont.truetype(str(path), size, layout_engine=ImageFont.Layout.RAQM)
+            for feature in (None, ['ss02']):
+                masks = {raster(face, digit, size, feature).tobytes() for digit in digits}
+                assert len(masks) == 10, (path, size, feature)
 
     zero = desktop['glyf'][cmap[ord('0')]]
     one = desktop['glyf'][cmap[ord('1')]]
     assert zero.xMax - zero.xMin > 3 * (one.xMax - one.xMin)
-    print('Numerals share identical outlines and contain the expected rings in both families.')
+    print('Both families have identical numeral outlines, ring counts and handwritten ellipses.')
 
 
 def main():
@@ -81,7 +116,8 @@ def main():
     for font in (desktop, web):
         assert font['name'].getDebugName(1) == 'Sand-Marain'
         assert font['head'].unitsPerEm == 800
-        assert 'GSUB' not in font
+        assert {record.FeatureTag for record in font['GSUB'].table.FeatureList.FeatureRecord} == {'ss02'}
+        check_handwriting_feature(font)
         assert all(advance == 900 for advance, _ in font['hmtx'].metrics.values())
     assert desktop['hmtx'].metrics == web['hmtx'].metrics
 
