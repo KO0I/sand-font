@@ -17,7 +17,7 @@ LICENSE = 'GPL-3.0-only with Sand font embedding permission; see project LICENSE
 
 def generate(serif, target):
     family = 'Sand-Serif' if serif else 'Sand'
-    version = '1.6' if serif else '1.1'
+    version = '1.7' if serif else '1.2'
     drawings = {**UPPER, **LOWER, **DIGITS, **SYMBOLS}
     if serif:
         drawings.update(SERIF)
