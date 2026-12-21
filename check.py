@@ -11,8 +11,11 @@ from PIL import Image, ImageDraw, ImageFont
 root=Path(__file__).resolve().parent/'fonts'
 required=set(ascii_letters+digits+punctuation+' ')
 required.update(chr(n) for n in range(0xA0,0x180))
-required.update(chr(n) for n in range(0x410,0x450))
-required.update('ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩαβγδεζηθικλμνξοπρςστυφχψω')
+cyrillic = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯЀЃЄІЇЈЌЍЎҐ'
+cyrillic += cyrillic.lower()
+required.update(cyrillic)
+greek = 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩαβγδεζηθικλμνξοπρςστυφχψωΆΈΉΊΌΎΏάέήίόύώΪΫϊϋΐΰ'
+required.update(greek)
 required.update('→←↑↓↔↕∞±≈≠≤≥°µ€‘’“”—…')
 
 def outlines(font):
@@ -51,6 +54,13 @@ for family,filename,weight in [('Sand','Sand-Regular',400),
     assert ap==bp
     assert all(ap[ord(c)] for c in ascii_letters+digits+punctuation)
     assert len({str(ap[ord(c)]) for c in '0O1Ilit|'})==8
+    if family == 'Sand':
+        mkhedruli = 'აბგდევზთიკლმნოპჟრსტუფქღყშჩცძწჭხჯჰ'
+        mtavruli = mkhedruli.upper()
+        georgian = mkhedruli + mtavruli
+        for alphabet in (greek, cyrillic, georgian):
+            assert all(ap[ord(c)] for c in alphabet)
+            assert len({str(ap[ord(c)]) for c in alphabet}) == len(alphabet)
     variants[family]=ap
     for size in (14,16,20,32,60):
         face=ImageFont.truetype(str(otf),size)

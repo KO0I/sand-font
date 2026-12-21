@@ -24,6 +24,24 @@ The dots on `i` and `j` are heavier than the stems. A gap separates the dots and
 
 ![Uppercase and lowercase alphabets, digits, symbols and text in Sand Regular and Sand-Serif](alphabet.png)
 
+### Greek in Sand Regular
+
+The Greek alphabet includes both lowercase forms of sigma. Compare `σ` in `κόσμος` with `ς` at the end of the same word. The `ΐ` in `Μαΐου` shows the tonos above the two dots.
+
+![Sand Regular with all 24 Greek letter pairs, final sigma, accented vowels and a line of Greek text](greek.png)
+
+### Cyrillic in Sand Regular
+
+The grid pairs each Russian capital with its lowercase form. The cyan row shows ten more Cyrillic pairs, including `Єє`, `Іі`, `Її` and `Ґґ`.
+
+![Sand Regular with 33 Russian letter pairs, ten additional Cyrillic pairs and a sentence in Russian](cyrillic.png)
+
+### Georgian in Sand Regular
+
+Each column pairs a Mtavruli capital in cyan with its Mkhedruli letter in white. The two forms share the same 650-unit advance. In words like `ქართული`, notice how the Mkhedruli letters extend above and below the line.
+
+![The 33 modern Georgian letter pairs in Sand Regular and a sample greeting](georgian.png)
+
 ### Sand-Serif
 
 The bottom bar of the capital `I` repeats the wave at the top. The lowercase `b`, `h`, `k` and `l` loop above the shorter letters. Each stroke continues a little past the crossing.
@@ -46,7 +64,7 @@ Sand Black has thick strokes and square ends. The capital `I` keeps the wavy top
 
 All three faces use a 650-unit advance on a 1,000-unit em. Each character takes up 0.65 em, regardless of its neighbors. You can switch faces at the same size and keep columns aligned.
 
-Each face maps 505 characters. These include printable ASCII, Latin-1, Latin Extended-A, the Greek alphabet, basic Cyrillic and selected mathematical symbols. The zero has a diagonal slash. Both `7` and capital `Z` have a horizontal crossbar.
+Sand Regular maps 571 characters, including the 66 modern Georgian forms drawn in [georgian.py](georgian.py). Sand-Serif and Sand Black each map 505 characters. All three include printable ASCII, Latin-1, Latin Extended-A, the Greek alphabet, basic Cyrillic and selected mathematical symbols. The zero has a diagonal slash. Both `7` and capital `Z` have a horizontal crossbar.
 
 Copy these lines into a terminal or editor to check the distinctions in your own setup.
 

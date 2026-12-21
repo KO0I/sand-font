@@ -7,6 +7,7 @@ from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.boundsPen import BoundsPen
 from letters import BLACK, BLACK_DIGITS, BLACK_I_BAR, UPPER, LOWER, DIGITS, SERIF
 from symbols import SYMBOLS
+from georgian import MKHEDRULI, MTAVRULI
 from repertoire import MARKS, repertoire
 from strokes import char_string
 
@@ -48,12 +49,17 @@ def generate(serif, target, black=False):
     style = 'Black' if black else 'Regular'
     full = family+' '+style
     ps_name = family+'-'+style
-    version = '1.9' if serif else '1.4'
+    version = '1.5'
     drawings = {**UPPER, **LOWER, **DIGITS, **SYMBOLS}
     if serif:
+        version = '1.9'
         drawings.update(SERIF)
-    if black:
+    elif black:
+        version = '1.4'
         drawings.update(BLACK)
+    else:
+        drawings.update(MKHEDRULI)
+        drawings.update(MTAVRULI)
     glyphs = repertoire(drawings)
     glyphs['\u0000'] = [('M 115 22 L 535 22 L 535 698 L 115 698 Z M 151 78 L 499 642',0,0,1,38)]
     if black:
