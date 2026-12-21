@@ -1,6 +1,16 @@
 # Marain fonts
 
-Sand-Marain and Sand-Serif-Marain use original handwritten Marain designs with rounded curves. Capitals use the same shapes as lowercase with a 60% heavier stroke weight. The fonts cover A–Z, a–z, 0–9, space and nine continuous tallies. Zero is a full-sized ring. Numerals 1–9 use that many smaller hollow circles, filled from the top left in a 3×3 grid, row by row. The OpenType `ss02` handwritten numeral set condenses each completed row of three circles into a horizontal ellipse.
+Sand-Marain and Sand-Serif-Marain use original handwritten Marain designs with rounded curves. Capitals use the same shapes as lowercase with a 60% heavier stroke weight. The fonts cover A–Z, a–z, 0–9, space and nine continuous tallies.
+
+## Counting in base nine
+
+The digits are 0 through 8. An ellipse counts three. Six has an ellipse above and below an empty middle row. Seven and eight add one or two small rings in that gap. Five has two small rings descending diagonally beneath one ellipse.
+
+The units digit returns to the large zero ring after eight. Decimal nine is **10₉**. Type `10` for that value. The `9` key is a shortcut for the zero ring. The font draws the keys as entered and RFL converts gameplay values to base nine.
+
+![Counting from one to eight, then carrying to the next place](counting.png)
+
+The `ss02` alternate selects the circle grid in the two Sand faces. The ellipse system is now the default.
 
 ## Continuous tallies
 
@@ -8,7 +18,7 @@ Hold Shift and press 1 through 9 on the US number row. Each key types a complete
 
 The font maps the characters `!@#$%^&*(` to tallies 1–9 in order. On other keyboard layouts, type or paste those characters. Switching to a Latin font reveals the underlying punctuation.
 
-## Sand-Marain v0.5
+## Sand-Marain v0.6
 
 The plain family uses open letterforms with circular arcs, regular corner radii and tangent transitions. The broad sweeps in a and i use elliptical arcs. Capitals share the same centerline geometry as lowercase.
 
@@ -16,7 +26,7 @@ The plain family uses open letterforms with circular arcs, regular corner radii 
 
 ![Sand-Marain alphabet and numerals](sand-marain-alphabet.png)
 
-## Sand-Serif-Marain v0.8
+## Sand-Serif-Marain v0.9
 
 The serif family retains the handwritten loops and offers a looped z alternate in both cases through OpenType ss01 and salt.
 
@@ -24,11 +34,11 @@ The serif family retains the handwritten loops and offers a looped z alternate i
 
 ![Sand-Serif-Marain alphabet and numerals](alphabet.png)
 
-## RFL Marain v2.0
+## RFL Marain v2.1
 
 This separate game face adapts the open Sand-Marain curves to RFL’s letter widths, baseline and punctuation spacing. Stronger strokes keep the letters readable on instrument panels. Capitals use the same paths as lowercase at a heavier weight.
 
-Zero is a large circular ring. Each group of three makes one horizontal ellipse, with remaining units drawn as small rings on the next row. RFL uses the ellipse forms by default. Shifted keys retain their punctuation for game messages and percentages.
+Zero is a large circular ring. Six through eight put the unit rings between the two ellipses. RFL uses the ellipse forms by default. Shifted keys retain their punctuation for game messages and percentages.
 
 [Desktop font](RFL-Marain-Regular.ttf) · [Game webfont](RFL-Marain-Regular.woff)
 
@@ -46,6 +56,7 @@ python3 marain/build.py --plain
 python3 marain/game.py
 python3 marain/check-plain.py
 python3 marain/game-specimen.py
+python3 marain/counting.py
 python3 marain/plain-specimen.py --numerals-output marain/numerals.png
 python3 marain/plain-specimen.py --font marain/Sand-Serif-Marain-Regular.ttf --output marain/alphabet.png
 ```

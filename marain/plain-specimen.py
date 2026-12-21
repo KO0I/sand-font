@@ -37,8 +37,8 @@ def render(font_path, output, numerals_output=None):
                       font=label, anchor='mt', fill=muted)
             draw.text((x + 73, y + offset + 146), letter,
                       font=face, anchor='ms', fill=ink)
-    for y, heading, keys, features in ((1016, 'Numerals', digits, None),
-                                        (1296, 'Handwritten numerals', digits, ['ss02']),
+    for y, heading, keys, features in ((1016, 'Base nine', digits[1:9] + '0', None),
+                                        (1296, 'Circle grid', digits[1:9] + '0', ['ss02']),
                                         (1576, 'Continuous tallies', TALLY_KEYS, None)):
         draw.text((42, y - 46), heading, font=label, fill=colors['heading'])
         step = 1870 // len(keys)

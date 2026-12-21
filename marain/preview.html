@@ -35,7 +35,7 @@ for (const [id,face,title,description] of [
   cells.push(id === 'serif' ? ['z alt','z'] : ['A','A']);
   article.innerHTML = `<header>${title}<small>${description}</small></header>
     <section>${cells.map(([label,key])=>`<div><small>${label}</small><span>${key}</span></div>`).join('')}</section>
-    <footer><small>0123456789</small><span>0123456789</span></footer>`;
+    <footer><small>123456780</small><span>123456780</span></footer>`;
   if (id === 'serif') article.querySelector('section div:last-child span').style.fontFeatureSettings = '"ss01"';
   document.querySelector('main').append(article);
 }
