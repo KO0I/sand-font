@@ -2,9 +2,9 @@
 
 Both families use original handwritten Marain designs with rounded curves. Capitals use the same shapes as lowercase with a 60% heavier stroke weight. The fonts cover A–Z, a–z and space.
 
-## Sand-Marain v0.1
+## Sand-Marain v0.2
 
-The plain family opens all loops, including the closed triangle in c, and uses the simple z form.
+The plain family uses open letterforms with circular arcs, regular corner radii and tangent transitions. The broad sweeps in a and i use elliptical arcs. Capitals share the same centerline geometry as lowercase.
 
 [Desktop font](Sand-Marain-Regular.ttf) · [Webfont](Sand-Marain-Regular.woff2)
 
@@ -20,11 +20,12 @@ The serif family retains the handwritten loops and offers a looped z alternate i
 
 ## Build
 
-Build the two families from `strokes.json` and `plain-strokes.json` with Python, fontTools, Brotli and Inkscape.
+Build the two families from `strokes.json` and `plain-strokes.json` with Python, fontTools, Brotli and Inkscape. The checks and specimen also use Pillow, NumPy and SciPy.
 
 ```sh
 python3 marain/build.py
 python3 marain/build.py --plain
+python3 marain/check-plain.py
 python3 marain/plain-specimen.py
 ```
 

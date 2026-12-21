@@ -18,7 +18,7 @@ def render(font_path, output):
     ink, muted = '#152529', '#50626a'
     image = Image.new('RGB', (1940, 1000), '#f4f1e9')
     draw = ImageDraw.Draw(image)
-    draw.text((42, 28), 'SAND-MARAIN v0.1', font=title, fill=ink)
+    draw.text((42, 28), 'SAND-MARAIN v0.2', font=title, fill=ink)
     draw.text((42, 92), 'Lowercase above / capitals below', font=label, fill=muted)
     for index, character in enumerate(ascii_lowercase):
         row, col = divmod(index, 13)

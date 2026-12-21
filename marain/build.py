@@ -61,12 +61,11 @@ def expand_stroke(centerline, temporary, width=STROKE_WIDTH):
 
 def build(plain):
     family = 'Sand-Marain' if plain else 'Sand-Serif-Marain'
-    version = 0.1 if plain else 0.5
+    version = 0.2 if plain else 0.5
     stem = family + '-Regular'
-    strokes = STROKES.copy()
-    if plain:
-        del strokes['z.loop']
-        strokes.update(json.loads((HERE / 'plain-strokes.json').read_text()))
+    strokes = json.loads((HERE / 'plain-strokes.json').read_text()) if plain else STROKES
+    expected = set(ascii_lowercase) if plain else set(ascii_lowercase) | {'z.loop'}
+    assert set(strokes) == expected
     cmap = {ord(c): f'uni{ord(c):04X}' for c in ascii_lowercase + ascii_lowercase.upper()}
     alternate = cmap[ord('z')] + '.loop'
     glyphs = {'.notdef': TTGlyphPen(None).glyph(), 'space': TTGlyphPen(None).glyph()}
