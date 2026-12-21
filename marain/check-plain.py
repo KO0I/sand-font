@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the Marain letterforms and shared hollow-circle numerals."""
+"""Verify Marain letterforms, numerals and shifted tally keys."""
 from pathlib import Path
 from string import ascii_letters, ascii_lowercase, ascii_uppercase, digits
 
@@ -12,6 +12,7 @@ from scipy import ndimage
 HERE = Path(__file__).resolve().parent
 TTF = HERE / 'Sand-Marain-Regular.ttf'
 WOFF2 = HERE / 'Sand-Marain-Regular.woff2'
+SHIFT_KEYS = '!@#$%^&*('
 
 
 def outline(glyphs, name):
@@ -57,6 +58,27 @@ def check_ring_positions(mask, locations):
     return labels
 
 
+def check_tallies(path):
+    # One point unique to each stroke of the 112 by 140 tally drawing.
+    # The full-height slash passes (64, 58). The bottom bar ends at (11, 115).
+    points = [(40, 7), (94, 7), (11, 25),
+              (40, 52), (94, 52), (64, 58),
+              (56, 115), (94, 97), (11, 115)]
+    face = ImageFont.truetype(str(path), 800, layout_engine=ImageFont.Layout.RAQM)
+    for count, key in enumerate(SHIFT_KEYS, 1):
+        mask = raster(face, key, 800) > 127
+        hits = [mask[round(450 + (y - 70) * 620 / 128), round(480 + (x - 56) * 620 / 128)]
+                for x, y in points]
+        assert hits == [index < count for index in range(9)], (path, key, hits)
+    for size in (12, 16, 20, 32):
+        face = ImageFont.truetype(str(path), size, layout_engine=ImageFont.Layout.RAQM)
+        masks = [raster(face, key, size) for key in SHIFT_KEYS]
+        assert all(mask.any() for mask in masks)
+        assert len({mask.tobytes() for mask in masks}) == 9, (path, size)
+        for key, mask in zip(SHIFT_KEYS, masks):
+            assert np.array_equal(mask, raster(face, key, size, ['ss02'])), (path, size, key)
+
+
 def check_numerals(desktop):
     cmap = desktop.getBestCmap()
     glyphs = desktop.getGlyphSet()
@@ -65,7 +87,7 @@ def check_numerals(desktop):
     for font in fonts:
         assert font.getBestCmap() == cmap
         check_handwriting_feature(font)
-        for digit in digits:
+        for digit in digits + SHIFT_KEYS:
             name = cmap[ord(digit)]
             names = [name, name + '.handwriting'] if digit in digits[3:] else [name]
             for name in names:
@@ -73,6 +95,7 @@ def check_numerals(desktop):
                 assert font['hmtx'][name] == desktop['hmtx'][name], digit
 
     for path in (TTF, serif_path):
+        check_tallies(path)
         face = ImageFont.truetype(str(path), 1000, layout_engine=ImageFont.Layout.RAQM)
         for digit in digits:
             count = max(1, int(digit))
@@ -104,13 +127,13 @@ def check_numerals(desktop):
     zero = desktop['glyf'][cmap[ord('0')]]
     one = desktop['glyf'][cmap[ord('1')]]
     assert zero.xMax - zero.xMin > 3 * (one.xMax - one.xMin)
-    print('Both families have identical numeral outlines, ring counts and handwritten ellipses.')
+    print('Both families match for circles, handwritten ellipses and all nine shifted tallies.')
 
 
 def main():
     desktop, web = TTFont(TTF), TTFont(WOFF2)
     cmap = desktop.getBestCmap()
-    assert set(cmap) == {ord(c) for c in ascii_letters + digits + ' '}
+    assert set(cmap) == {ord(c) for c in ascii_letters + digits + ' ' + SHIFT_KEYS}
     assert cmap == web.getBestCmap()
     assert desktop.getGlyphOrder() == web.getGlyphOrder()
     for font in (desktop, web):

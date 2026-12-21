@@ -21,17 +21,18 @@ from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 HERE = Path(__file__).resolve().parent
 STROKES = json.loads((HERE / 'strokes.json').read_text())
 SVG = 'http://www.w3.org/2000/svg'
-SCALE = 7.75
 STROKE_WIDTH = 30  # Sand-Serif uses 38 units on a 1000-unit em.
 HANDWRITING_DIGITS = digits[3:]
+TALLY_KEYS = '!@#$%^&*('  # US Shift+1 through Shift+9
 
 
-def expand_stroke(centerline, temporary, width=STROKE_WIDTH):
-    # All glyphs share the same scale and stem positions. The 10–90 grid
-    # spans the 40–660 centerline height in the original 800-unit em.
+def expand_stroke(centerline, temporary, width=STROKE_WIDTH, *, grid=(50, 50, 80)):
+    # Center each design grid on the same 40–660 centerline range.
+    cx, cy, height = grid
+    scale = 620 / height
     svg_pen = SVGPathPen(None)
-    parse_path(centerline, TransformPen(svg_pen, (SCALE, 0, 0, SCALE,
-                                                400 - 50 * SCALE, 350 - 50 * SCALE)))
+    parse_path(centerline, TransformPen(svg_pen, (scale, 0, 0, scale,
+                                                400 - cx * scale, 350 - cy * scale)))
     svg = ET.Element('svg', xmlns=SVG, width='900', height='700', viewBox='0 0 900 700')
     ET.SubElement(svg, 'path', d=svg_pen.getCommands(), fill='none', stroke='#000000', **{
         'stroke-width': str(width), 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
@@ -83,14 +84,29 @@ def handwriting_numeral_stroke(digit):
     return ' '.join(strokes)
 
 
+def continuous_tallies():
+    # Keep the pen on the same curve from the crest into the trough.
+    # The slash at six already spans the space for the third wave.
+    path = ''
+    for offset, closing_mark in [(0, 'M101 25 H11'), (45, 'M15 134 L97 6'), (90, 'M101 115 H11')]:
+        path += (f' M18 {43 + offset} c2 -18 12 -36 22 -36 '
+                 'c10 0 12 8 16 18 c1.6 4 2.88 7.68 4.928 10.64')
+        yield path
+        path += ' c3.072 4.44 7.872 7.36 14.072 7.36 c14 0 19 -16 19 -36'
+        yield path
+        path += ' ' + closing_mark
+        yield path
+
+
 def build(plain):
     family = 'Sand-Marain' if plain else 'Sand-Serif-Marain'
-    version = 0.4 if plain else 0.7
+    version = 0.5 if plain else 0.8
     stem = family + '-Regular'
     strokes = json.loads((HERE / 'plain-strokes.json').read_text()) if plain else STROKES
     expected = set(ascii_lowercase) if plain else set(ascii_lowercase) | {'z.loop'}
     assert set(strokes) == expected
-    cmap = {ord(c): f'uni{ord(c):04X}' for c in ascii_lowercase + ascii_lowercase.upper() + digits}
+    characters = ascii_lowercase + ascii_lowercase.upper() + digits + TALLY_KEYS
+    cmap = {ord(c): f'uni{ord(c):04X}' for c in characters}
     alternate = cmap[ord('z')] + '.loop'
     glyphs = {'.notdef': TTGlyphPen(None).glyph(), 'space': TTGlyphPen(None).glyph()}
     cmap[32] = 'space'
@@ -105,6 +121,8 @@ def build(plain):
             glyphs[name] = expand_stroke(numeral_stroke(digit), Path(directory))
             if digit in HANDWRITING_DIGITS:
                 glyphs[name + '.handwriting'] = expand_stroke(handwriting_numeral_stroke(digit), Path(directory))
+        for key, path in zip(TALLY_KEYS, continuous_tallies(), strict=True):
+            glyphs[cmap[ord(key)]] = expand_stroke(path, Path(directory), grid=(56, 70, 128))
     fb = FontBuilder(800, isTTF=True)
     fb.setupGlyphOrder(list(glyphs))
     fb.setupCharacterMap(cmap)

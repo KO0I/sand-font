@@ -1,8 +1,14 @@
 # Marain fonts
 
-Both families use original handwritten Marain designs with rounded curves. Capitals use the same shapes as lowercase with a 60% heavier stroke weight. The fonts cover A–Z, a–z, 0–9 and space. Zero is a full-sized ring. Numerals 1–9 use that many smaller hollow circles, filled from the top left in a 3×3 grid, row by row. The OpenType `ss02` handwritten numeral set condenses each completed row of three circles into a horizontal ellipse.
+Both families use original handwritten Marain designs with rounded curves. Capitals use the same shapes as lowercase with a 60% heavier stroke weight. The fonts cover A–Z, a–z, 0–9, space and nine continuous tallies. Zero is a full-sized ring. Numerals 1–9 use that many smaller hollow circles, filled from the top left in a 3×3 grid, row by row. The OpenType `ss02` handwritten numeral set condenses each completed row of three circles into a horizontal ellipse.
 
-## Sand-Marain v0.4
+## Continuous tallies
+
+Hold Shift and press 1 through 9 on the US number row. Each key types a complete tally. The third stroke crosses the top wave, the sixth draws a full-height rising diagonal and the ninth crosses the bottom wave. The same keys work with `ss02` enabled.
+
+The font maps the characters `!@#$%^&*(` to tallies 1–9 in order. On other keyboard layouts, type or paste those characters. Switching to a Latin font reveals the underlying punctuation.
+
+## Sand-Marain v0.5
 
 The plain family uses open letterforms with circular arcs, regular corner radii and tangent transitions. The broad sweeps in a and i use elliptical arcs. Capitals share the same centerline geometry as lowercase.
 
@@ -10,7 +16,7 @@ The plain family uses open letterforms with circular arcs, regular corner radii 
 
 ![Sand-Marain alphabet and numerals](sand-marain-alphabet.png)
 
-## Sand-Serif-Marain v0.7
+## Sand-Serif-Marain v0.8
 
 The serif family retains the handwritten loops and offers a looped z alternate in both cases through OpenType ss01 and salt.
 

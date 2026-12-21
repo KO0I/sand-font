@@ -7,6 +7,8 @@ from string import ascii_lowercase, digits
 from fontTools.ttLib import TTFont
 from PIL import Image, ImageDraw, ImageFont
 
+from build import TALLY_KEYS
+
 HERE = Path(__file__).resolve().parent
 LABEL_FONT = Path.home() / '.local/share/fonts/Sand30ppm-Regular.otf'
 
@@ -20,7 +22,7 @@ def render(font_path, output, numerals_output=None):
     with TTFont(font_path) as font:
         version = font['head'].fontRevision
     ink, muted = '#152529', '#50626a'
-    image = Image.new('RGB', (1940, 1540), '#f4f1e9')
+    image = Image.new('RGB', (1940, 1820), '#f4f1e9')
     draw = ImageDraw.Draw(image)
     draw.text((42, 28), f'{face.getname()[0].upper()} v{version:.1f}', font=title, fill=ink)
     draw.text((42, 92), 'Lowercase above / capitals below', font=label, fill=muted)
@@ -33,18 +35,22 @@ def render(font_path, output, numerals_output=None):
                       font=label, anchor='mt', fill=muted)
             draw.text((x + 73, y + offset + 146), letter,
                       font=face, anchor='ms', fill=ink)
-    for y, heading, features in ((1016, 'Numerals', None),
-                                  (1296, 'Handwritten numerals', ['ss02'])):
+    for y, heading, keys, features in ((1016, 'Numerals', digits, None),
+                                        (1296, 'Handwritten numerals', digits, ['ss02']),
+                                        (1576, 'Continuous tallies', TALLY_KEYS, None)):
         draw.text((42, y - 46), heading, font=label, fill=muted)
-        for index, digit in enumerate(digits):
-            x = 40 + index * 187
-            draw.rounded_rectangle((x, y, x + 177, y + 204), radius=7, fill='#fffefa')
-            draw.text((x + 88, y + 12), digit, font=label, anchor='mt', fill=muted)
-            draw.text((x + 98, y + 179), digit, font=numeral_face, anchor='ms',
+        step = 1870 // len(keys)
+        for index, key in enumerate(keys):
+            x = 40 + index * step
+            center = x + (step - 10) // 2
+            caption = key if key.isdigit() else f'Shift+{index + 1}'
+            draw.rounded_rectangle((x, y, x + step - 10, y + 204), radius=7, fill='#fffefa')
+            draw.text((center, y + 12), caption, font=label, anchor='mt', fill=muted)
+            draw.text((center + 10, y + 179), key, font=numeral_face, anchor='ms',
                       fill=ink, features=features)
     image.save(output)
     if numerals_output is not None:
-        image.crop((0, 960, 1940, 1540)).save(numerals_output)
+        image.crop((0, 960, image.width, image.height)).save(numerals_output)
 
 
 if __name__ == '__main__':
