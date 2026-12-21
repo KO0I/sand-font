@@ -79,6 +79,49 @@ def check_tallies(path):
             assert np.array_equal(mask, raster(face, key, size, ['ss02'])), (path, size, key)
 
 
+def check_shorthand(mask, digit):
+    if digit == '0':
+        check_ring_positions(mask, [(400, 350)])
+        y, x = np.where(mask)
+        assert np.ptp(x) > 800 and abs(int(np.ptp(y)) - int(np.ptp(x))) < 3
+        return
+    rows, remainder = divmod(int(digit), 3)
+    shorthand = [(400, 582.5 - 232.5 * row) for row in range(rows)]
+    shorthand.extend((167.5 + 232.5 * col, 582.5 - 232.5 * rows)
+                     for col in range(remainder))
+    labels = check_ring_positions(mask, shorthand)
+    wide_rings = sum((x.stop - x.start) > 2.5 * (y.stop - y.start)
+                     for y, x in ndimage.find_objects(labels))
+    assert wide_rings == rows, digit
+
+
+def check_game():
+    path = HERE / 'RFL-Marain-Regular.ttf'
+    desktop, web = TTFont(path), TTFont(path.with_suffix('.woff'))
+    cmap = desktop.getBestCmap()
+    assert set(range(32, 127)) <= cmap.keys()
+    assert cmap == web.getBestCmap()
+    assert desktop['hmtx'].metrics == web['hmtx'].metrics
+    for font in (desktop, web):
+        assert font['name'].getDebugName(1) == 'RFL Marain'
+        assert font['head'].unitsPerEm == 800
+        assert (font['hhea'].ascent, font['hhea'].descent) == (700, -100)
+    for name in desktop.getGlyphOrder():
+        assert outline(desktop.getGlyphSet(), name) == outline(web.getGlyphSet(), name)
+        glyph = desktop['glyf'][name]
+        if glyph.numberOfContours:
+            assert 0 <= glyph.xMin < glyph.xMax <= desktop['hmtx'][name][0], name
+            assert -100 <= glyph.yMin < glyph.yMax <= 700, name
+    face = ImageFont.truetype(str(path), 1000)
+    for digit in digits:
+        check_shorthand(raster(face, digit, 1000) > 127, digit)
+    for size in (12, 16, 20, 32):
+        face = ImageFont.truetype(str(path), size)
+        for keys in (digits, ascii_lowercase, ascii_uppercase, SHIFT_KEYS):
+            assert len({raster(face, k, size).tobytes() for k in keys}) == len(keys)
+    print('RFL Marain matches in TTF and WOFF with a full zero ring and one ellipse per triple.')
+
+
 def check_numerals(desktop):
     cmap = desktop.getBestCmap()
     glyphs = desktop.getGlyphSet()
@@ -109,14 +152,7 @@ def check_numerals(desktop):
             if digit in '012':
                 assert np.array_equal(mask, alternate), digit
                 continue
-            rows, remainder = divmod(int(digit), 3)
-            shorthand = [(400, 582.5 - 232.5 * row) for row in range(rows)]
-            shorthand.extend((167.5 + 232.5 * col, 582.5 - 232.5 * rows)
-                             for col in range(remainder))
-            labels = check_ring_positions(alternate, shorthand)
-            wide_rings = sum((x.stop - x.start) > 2.5 * (y.stop - y.start)
-                             for y, x in ndimage.find_objects(labels))
-            assert wide_rings == rows, (path, digit)
+            check_shorthand(alternate, digit)
 
         for size in (12, 16, 20, 32):
             face = ImageFont.truetype(str(path), size, layout_engine=ImageFont.Layout.RAQM)
@@ -164,6 +200,7 @@ def main():
             assert len(masks) == 26, (size, alphabet)
     print('All 52 plain letter glyphs are loop-free. TTF and WOFF2 match, with distinct masks at 12–32px.')
     check_numerals(desktop)
+    check_game()
 
 
 if __name__ == '__main__':
