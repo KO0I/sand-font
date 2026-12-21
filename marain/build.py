@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""Build the refined handwritten Marain lowercase from geometric centerlines."""
+from pathlib import Path
+from string import ascii_lowercase
+from tempfile import TemporaryDirectory
+import json
+import subprocess
+import xml.etree.ElementTree as ET
+
+from fontTools.pens.areaPen import AreaPen
+from fontTools.pens.cu2quPen import Cu2QuPen
+from fontTools.pens.recordingPen import RecordingPen
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.svgLib.path import parse_path
+from fontTools.fontBuilder import FontBuilder
+from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+
+HERE = Path(__file__).resolve().parent
+STEM = 'Sand-Serif-Marain-Regular'
+STROKES = json.loads((HERE / 'strokes.json').read_text())
+SVG = 'http://www.w3.org/2000/svg'
+SCALE = 7.75
+STROKE_WIDTH = 30  # Sand-Serif uses 38 units on a 1000-unit em.
+
+
+def expand_stroke(centerline, temporary):
+    # All glyphs share the same scale and stem positions. The 10–90 grid
+    # spans the 40–660 centerline height in the original 800-unit em.
+    svg_pen = SVGPathPen(None)
+    parse_path(centerline, TransformPen(svg_pen, (SCALE, 0, 0, SCALE,
+                                                400 - 50 * SCALE, 350 - 50 * SCALE)))
+    svg = ET.Element('svg', xmlns=SVG, width='900', height='700', viewBox='0 0 900 700')
+    ET.SubElement(svg, 'path', d=svg_pen.getCommands(), fill='none', stroke='#000000', **{
+        'stroke-width': str(STROKE_WIDTH), 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+    })
+    source, target = temporary / 'stroke.svg', temporary / 'outline.svg'
+    ET.ElementTree(svg).write(source, encoding='utf-8', xml_declaration=True)
+    target.unlink(missing_ok=True)
+    actions = ('select-all;object-stroke-to-path;path-union;export-type:svg;'
+               f'export-filename:{target};export-do')
+    result = subprocess.run(['inkscape', str(source), '--batch-process', '--actions=' + actions],
+                            capture_output=True, text=True, check=True)
+    if not target.is_file():
+        raise RuntimeError(result.stderr)
+    paths = ET.parse(target).findall(f'.//{{{SVG}}}path')
+    if len(paths) != 1 or 'transform' in paths[0].attrib:
+        raise ValueError('Unexpected structure in expanded stroke')
+
+    # Keep the vector curves and remove overlapping contours at crossings.
+    # Convert SVG's downward y-axis and set TrueType contour winding.
+    recording = RecordingPen()
+    parse_path(paths[0].attrib['d'], TransformPen(recording, (1, 0, 0, -1, 0, 700)))
+    area = AreaPen(None)
+    recording.replay(area)
+    pen = TTGlyphPen(None)
+    recording.replay(Cu2QuPen(pen, max_err=.3, reverse_direction=area.value > 0))
+    return pen.glyph()
+
+
+def main():
+    cmap = {ord(c): f'uni{ord(c):04X}' for c in ascii_lowercase}
+    alternate = cmap[ord('z')] + '.loop'
+    glyphs = {'.notdef': TTGlyphPen(None).glyph(), 'space': TTGlyphPen(None).glyph()}
+    cmap[32] = 'space'
+    with TemporaryDirectory(prefix='marain-outlines-') as directory:
+        for character, path in STROKES.items():
+            name = alternate if character == 'z.loop' else cmap[ord(character)]
+            glyphs[name] = expand_stroke(path, Path(directory))
+    fb = FontBuilder(800, isTTF=True)
+    fb.setupGlyphOrder(list(glyphs))
+    fb.setupCharacterMap(cmap)
+    fb.setupGlyf(glyphs)
+    fb.setupHorizontalMetrics({name: (900, getattr(glyph, 'xMin', 0)) for name, glyph in glyphs.items()})
+    fb.setupHorizontalHeader(ascent=700, descent=-100)
+    fb.setupNameTable({'familyName': 'Sand-Serif-Marain', 'styleName': 'Regular',
+                       'uniqueFontIdentifier': 'Sand-Serif-Marain-0.4', 'fullName': 'Sand-Serif-Marain Regular',
+                       'psName': STEM, 'version': 'Version 0.400', 'copyright': 'Sand contributors, 2026'})
+    fb.setupOS2(sTypoAscender=700, sTypoDescender=-100, usWinAscent=700, usWinDescent=100)
+    fb.setupPost(isFixedPitch=1)
+    addOpenTypeFeaturesFromString(fb.font, f'feature salt {{ sub uni007A from [{alternate}]; }} salt; feature ss01 {{ sub uni007A by {alternate}; }} ss01;')
+    fb.font['head'].fontRevision = 0.4
+    for flavor, extension in [(None, '.ttf'), ('woff2', '.woff2')]:
+        fb.font.flavor = flavor
+        fb.font.save(HERE / (STEM + extension))
+
+
+if __name__ == '__main__':
+    main()
