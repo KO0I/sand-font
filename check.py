@@ -112,7 +112,7 @@ print('All four ascenders have enclosed loops and an entry sweep.')
 # The return tips extend past the crossings, outside the corresponding stem.
 for size in (40, 60):
     face=ImageFont.truetype(str(root/'Sand-Serif-Regular.otf'),size)
-    for char,x,y in [('g',589,75),('j',461,75),('y',400,38),('q',407,-10)]:
+    for char,x,y in [('g',589,75),('j',461,75),('y',400,38),('q',541,3)]:
         mask=glyph_raster(face,char,60,10)
         px,py=10+round(x*size/1000),60-round(y*size/1000)
         assert mask.crop((px-1,py-1,px+2,py+2)).getbbox(),(size,char,'missing return tip')

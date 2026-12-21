@@ -86,12 +86,14 @@ def descender(stem, direction=-1, crossing=32):
     def y(value):
         return round(-213+(value+213)*(crossing+213)/245)
 
+    # At q's reversed loop, the return meets the stem and curves outward
+    # again; every descender finishes towards the right.
     return (
         f'M {stem} 22 L {stem} {y(-74)} '
         f'C {stem} {y(-168)} {x(57)} {y(-220)} {x(105)} -213 '
         f'C {x(176)} {y(-202)} {x(162)} {y(-114)} {x(110)} {y(-68)} '
         f'Q {x(65)} {y(-26)} {stem} {crossing} '
-        f'Q {x(-30)} {y(60)} {x(-67)} {y(75)}'
+        f'Q {stem+30} {crossing+28} {stem+67} {crossing+43}'
     )
 
 
