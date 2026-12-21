@@ -129,3 +129,15 @@ for size in (40, 60):
     assert not enclosed_holes(glyph_raster(plain,'2',60,10))
     assert all(bytes(face.getmask('2'))!=bytes(face.getmask(c)) for c in '0123456789' if c!='2')
 print('Sand-Serif two retains a readable lower counter.')
+
+# The dot is optically heavier than the adjoining letter stroke.
+for family in ('Sand','Sand-Serif'):
+    face=ImageFont.truetype(str(root/(family+'-Regular.otf')),200)
+    for char in 'ij':
+        image=Image.new('L',(160,230))
+        ImageDraw.Draw(image).text((10,160),char,font=face,fill=255,anchor='ls')
+        ink=image.point(lambda p:255 if p>=128 else 0)
+        dot=ink.crop((0,8,160,30)).getbbox()
+        stem=ink.crop((0,80,160,100)).getbbox()
+        assert dot and stem and dot[2]-dot[0]>stem[2]-stem[0],(family,char,dot,stem)
+print('Both families use heavier dots on i and j.')

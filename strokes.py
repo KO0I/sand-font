@@ -128,5 +128,10 @@ def char_string(paths, advance=650):
     for data, dx, dy, scale, width in paths:
         for points, closed in read_paths(data):
             transformed = [(x*scale+dx,y*scale+dy) for x,y in points]
-            stroke(pen,transformed,closed,width*scale)
+            # Short, detached vertical strokes are the dots in the glyph
+            # drawings (including umlauts and punctuation).
+            dot = (not closed and len(points) == 2
+                   and points[0][0] == points[1][0]
+                   and distance(*points) <= 20)
+            stroke(pen,transformed,closed,width*scale*(1.3 if dot else 1))
     return pen.getCharString()
