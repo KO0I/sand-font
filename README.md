@@ -1,6 +1,6 @@
 # Sand
 
-Sand is a monospaced typeface with rounded strokes and handwritten letterforms. In Sand Regular and Sand-Serif, the top arm of `E` follows the same wave as the top of `I`. The numeral `1` curves up into a rounded peak. The lowercase `l` turns to the right at the baseline.
+Sand is a monospaced typeface with rounded strokes and handwritten letterforms. In Sand Regular and Sand-Serif, the straight top arms of `E` and `F` align. The numeral `1` curves up into a rounded peak. The lowercase `l` turns to the right at the baseline.
 
 ![Sand Regular, Sand-Serif and Sand Black set at the same size, with I, 1, l, CHIPCHIRP and Illinois](styles.png)
 
